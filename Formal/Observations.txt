@@ -1,0 +1,1248 @@
+AnyRootMap.assignments_complete
+     : forall (u v : list nat) (f : nat -> nat),
+       (forall x : nat, List.In x u -> List.In (f x) v) ->
+       exists g : nat -> nat,
+         List.In g (AnyRootMap.assignments u v) /\ (forall x : nat, List.In x u -> g x = f x)
+Closed under the global context
+
+AnyRootMap.change_support
+     : forall (ar : nat -> nat) (B : Submission.assertions) (D E : Indexed.named) 
+         (f g : nat -> nat) (F : ExplicitMaps.fibre_map (Indexed.graph_of D) (Indexed.graph_of E) f)
+         (G : ExplicitMaps.fibre_map (Indexed.graph_of D) (Indexed.graph_of E) g),
+       (forall x : nat, Indexed.rooted (Indexed.graph_of D) x -> g x = f x) ->
+       RankedSubmission.ranked_generated ar B D (ExplicitMaps.carry D E F) f ->
+       RankedSubmission.ranked_generated ar B D (ExplicitMaps.carry D E G) g
+Closed under the global context
+
+AnyRootMap.try_map_spec
+     : forall (ar : nat -> nat) (B R : Submission.assertions),
+       Sig89.ranked ar B ->
+       Sig89.ranked ar R ->
+       Sig89.fixed_confluence ar (Submission.instances R) ->
+       RankedSubmission.ranked_test ar B R ->
+       RankedSubmission.ranked_sound ar B R ->
+       forall nf : NormalDecision.algorithm ar,
+       NormalDecision.computes_classes R nf ->
+       forall (D E : Indexed.named) (X : Wiring.Good ar (Indexed.graph_of D))
+         (Y : Wiring.Good ar (Indexed.graph_of E)) (f : nat -> nat),
+       AnyRootMap.try_map nf D E X Y f = true <-> AnyRootMap.congruent_by ar B D E f
+Closed under the global context
+
+AnyRootMap.some_map_spec
+     : forall (ar : nat -> nat) (B R : Submission.assertions),
+       Sig89.ranked ar B ->
+       Sig89.ranked ar R ->
+       Sig89.fixed_confluence ar (Submission.instances R) ->
+       RankedSubmission.ranked_test ar B R ->
+       RankedSubmission.ranked_sound ar B R ->
+       forall nf : NormalDecision.algorithm ar,
+       NormalDecision.computes_classes R nf ->
+       forall (D E : Indexed.named) (X : Wiring.Good ar (Indexed.graph_of D))
+         (Y : Wiring.Good ar (Indexed.graph_of E)),
+       AnyRootMap.some_map nf D E X Y = true <->
+       (exists f : nat -> nat, AnyRootMap.congruent_by ar B D E f)
+Closed under the global context
+
+ArbitraryRules.const_good
+     : forall n : nat, Terms.TermDrag.W.Good ArbitraryRules.nullary (ArbitraryRules.const_graph n)
+Closed under the global context
+
+ArbitraryRules.const_tree
+     : forall n : nat,
+       TermsForward.NamedTrees.encoded (ArbitraryRules.const_graph n) (ArbitraryRules.const_term n) n
+Closed under the global context
+
+ArbitraryRules.drop_map
+     : forall n : nat,
+       RootMaps.root_map (ArbitraryRules.atom n) (ArbitraryRules.atom 0) ArbitraryRules.drop
+Closed under the global context
+
+ArbitraryRules.ranked_ground
+     : forall A : nat -> Prop, Sig89.ranked ArbitraryRules.nullary (ArbitraryRules.ground A)
+Closed under the global context
+
+ArbitraryRules.allowed
+     : forall (A : nat -> Prop) (n : nat),
+       A n ->
+       Submission.instances (ArbitraryRules.ground A) (ArbitraryRules.atom (S n))
+         (ArbitraryRules.atom 0)
+Closed under the global context
+
+ArbitraryRules.fires
+     : forall (A : nat -> Prop) (n : nat),
+       A n ->
+       BalancedLift.direct (Submission.instances (ArbitraryRules.ground A)) false
+         (ArbitraryRules.atom (S n)) (ArbitraryRules.atom 0)
+Closed under the global context
+
+ArbitraryRules.source_marker
+     : forall (A : nat -> Prop) (L R : Indexed.named),
+       Submission.instances (ArbitraryRules.ground A) L R ->
+       exists n x : nat,
+         A n /\ Sharing.live (Indexed.graph_of L) x /\ Sharing.label (Indexed.graph_of L) x = inl (S n)
+Closed under the global context
+
+ArbitraryRules.possible
+     : forall (A : nat -> Prop) (m : nat) (X Y : Indexed.named),
+       Indexed.indexed (ArbitraryRules.atom m) X ->
+       BalancedLift.direct (Submission.instances (ArbitraryRules.ground A)) false X Y ->
+       exists n : nat, m = S n /\ A n
+Closed under the global context
+
+ArbitraryRules.first_step
+     : forall (A : nat -> Prop) (m : nat) (X Y : Indexed.named),
+       Indexed.indexed (ArbitraryRules.atom m) X ->
+       ChurchRosser.path (Indexed.named_steps (Submission.instances (ArbitraryRules.ground A))) X Y ->
+       Indexed.indexed (ArbitraryRules.atom m) Y \/ (exists n : nat, m = S n /\ A n)
+Closed under the global context
+
+ArbitraryRules.different_atoms
+     : forall m n : nat, Indexed.indexed (ArbitraryRules.atom m) (ArbitraryRules.atom n) -> m = n
+Closed under the global context
+
+ArbitraryRules.ground_join
+     : forall (A : nat -> Prop) (n : nat), ArbitraryRules.query A n <-> A n
+Closed under the global context
+
+ArbitraryRules.single_catalogue
+     : forall m : nat,
+       FiniteTests.test_catalogue (ArbitraryRules.atom m) =
+       FiniteTests.test_catalogue (ArbitraryRules.atom 0)
+Closed under the global context
+
+ArbitraryRules.catalogue_bound
+     : forall m : nat, length (FiniteTests.test_catalogue (ArbitraryRules.atom m)) = 14
+Closed under the global context
+
+ArbitraryRules.constant_catalogue
+     : forall (m : nat) (q : nat -> nat) (t : Tests.trial) (p : nat -> nat -> nat)
+         (D : CutPlan.piece -> Indexed.named) (k : FiniteTests.test_code),
+       Catalogue.represents (ArbitraryRules.atom m) (ArbitraryRules.atom 0) q k t p D ->
+       Frames.groups (ArbitraryRules.atom m) q ->
+       List.In k (FiniteTests.test_catalogue (ArbitraryRules.atom 0))
+Closed under the global context
+
+ArbitraryRules.diagonal
+     : forall accepts : nat -> nat -> Prop,
+       exists A : nat -> Prop,
+         Sig89.ranked ArbitraryRules.nullary (ArbitraryRules.ground A) /\
+         (forall m : nat, length (FiniteTests.test_catalogue (ArbitraryRules.atom m)) = 14) /\
+         (forall e : nat, ~ (forall n : nat, ArbitraryRules.query A n <-> accepts e n))
+Closed under the global context
+
+ArbitraryRules.enumerated_basis
+     : forall (hit : nat -> nat -> nat -> bool) (D E : Sharing.graph) (eta : nat -> nat),
+       ArbitraryRules.ground (ArbitraryRules.diagonal_set hit) D E eta <->
+       (exists (n t : nat) (l r : Terms.TermDrag.tree),
+          ArbitraryRules.emit hit n t = Some (l, r) /\
+          LiteralRule.literal_rule ArbitraryRules.nullary l r D E eta)
+Closed under the global context
+
+ArbitraryRules.enumerated_positive
+     : forall (hit : nat -> nat -> nat -> bool) (n : nat),
+       ArbitraryRules.query (ArbitraryRules.diagonal_set hit) n <-> (exists t : nat, hit n n t = true)
+Closed under the global context
+
+ArbitraryRules.no_complement_recognizer
+     : forall (hit : nat -> nat -> nat -> bool) (e : nat),
+       ~
+       (forall n : nat,
+        ~ ArbitraryRules.query (ArbitraryRules.diagonal_set hit) n <->
+        ArbitraryRules.recognized hit e n)
+Closed under the global context
+
+ArbitraryRules.no_indexed_decider
+     : forall (hit : nat -> nat -> nat -> bool) (decide : nat -> bool),
+       (exists e : nat, forall n : nat, decide n = false <-> ArbitraryRules.recognized hit e n) ->
+       ~ (forall n : nat, decide n = true <-> ArbitraryRules.query (ArbitraryRules.diagonal_set hit) n)
+Closed under the global context
+
+ClassWitness.count_iso
+     : forall D E : Sharing.graph,
+       Sharing.equimorphic D E -> ClassWitness.internal_count D = ClassWitness.internal_count E
+Closed under the global context
+
+ClassWitness.count_product
+     : forall (D C G : Wiring.Drag) (w : Sharing.board),
+       Indexed.board_ok D C G w ->
+       ClassWitness.internal_count (Sharing.output G w) =
+       ClassWitness.internal_count D + ClassWitness.internal_count C
+Closed under the global context
+
+ClassWitness.count_relab
+     : forall (D : Wiring.Drag) (f : nat -> nat),
+       ClassWitness.internal_count (BoundNames.relab f D) = ClassWitness.internal_count D
+Closed under the global context
+
+ClassWitness.count_views
+     : forall A : TermsForward.NamedTrees.cells,
+       (forall (t : Terms.TermDrag.tree) (i : nat) (u : list nat),
+        TermsForward.NamedTrees.view A t i u ->
+        Wiring.vsum u (fun x : nat => ClassWitness.op_weight (TermsForward.NamedTrees.mark A x)) =
+        ClassWitness.op_count t) /\
+       (forall (f : Terms.TermDrag.forest) (h u : list nat),
+        TermsForward.NamedTrees.views A f h u ->
+        Wiring.vsum u (fun x : nat => ClassWitness.op_weight (TermsForward.NamedTrees.mark A x)) =
+        ClassWitness.ops_count f)
+Closed under the global context
+
+ClassWitness.count_encoded
+     : forall (G : Terms.TermDrag.W.Drag) (t : Terms.TermDrag.tree) (i : nat),
+       TermsForward.NamedTrees.encoded G t i -> ClassWitness.internal_count G = ClassWitness.op_count t
+Closed under the global context
+
+ClassWitness.count_rule
+     : forall (ar : nat -> nat) (l r : Terms.TermDrag.tree) (L R : Indexed.named),
+       Submission.instances (LiteralRule.literal_rule ar l r) L R ->
+       ClassWitness.internal_count (Indexed.graph_of L) = ClassWitness.op_count l /\
+       ClassWitness.internal_count (Indexed.graph_of R) = ClassWitness.op_count r
+Closed under the global context
+
+ClassWitness.count_application
+     : forall (ar : nat -> nat) (l r : Terms.TermDrag.tree) (X Y : Sharing.graph),
+       TermBridge.application ar (LiteralRule.literal_rule ar l r) X Y ->
+       exists n : nat,
+         ClassWitness.internal_count X = ClassWitness.op_count l + n /\
+         ClassWitness.internal_count Y = ClassWitness.op_count r + n
+Closed under the global context
+
+ClassWitness.duplicate_preserves_count
+     : forall (ar : nat -> nat) (a b x : nat) (X Y : Sharing.graph),
+       TermBridge.application ar
+         (LiteralRule.literal_rule ar (ClassWitness.twice a x) (ClassWitness.twice b x)) X Y ->
+       ClassWitness.internal_count X = ClassWitness.internal_count Y
+Closed under the global context
+
+ClassWitness.spread_good
+     : Wiring.Good ClassWitness.arity ClassWitness.spread_graph
+Closed under the global context
+
+ClassWitness.shared_good
+     : Wiring.Good ClassWitness.arity ClassWitness.shared_graph
+Closed under the global context
+
+ClassWitness.target_good
+     : Wiring.Good ClassWitness.arity ClassWitness.target_graph
+Closed under the global context
+
+ClassWitness.spread_tree
+     : TermsForward.NamedTrees.encoded ClassWitness.spread_graph ClassWitness.left_term 0
+Closed under the global context
+
+ClassWitness.target_tree
+     : TermsForward.NamedTrees.encoded ClassWitness.target_graph ClassWitness.right_term 3
+Closed under the global context
+
+ClassWitness.same_class
+     : Indexed.indexed ClassWitness.shared ClassWitness.spread
+Closed under the global context
+
+ClassWitness.class_changes
+     : ~ Indexed.indexed ClassWitness.shared ClassWitness.result
+Closed under the global context
+
+ClassWitness.switch_map
+     : RootMaps.root_map ClassWitness.spread ClassWitness.result (fun _ : nat => 3)
+Closed under the global context
+
+ClassWitness.legal_rule
+     : Submission.instances ClassWitness.one_rule ClassWitness.spread ClassWitness.result
+Closed under the global context
+
+ClassWitness.ranked_rule
+     : Sig89.ranked ClassWitness.arity ClassWitness.one_rule
+Closed under the global context
+
+ClassWitness.valid_patterns
+     : forall L R : Indexed.named,
+       Submission.instances ClassWitness.one_rule L R ->
+       PatternBalance.from_roots (Indexed.graph_of L) /\
+       PatternBalance.from_roots (Indexed.graph_of R) /\
+       (forall x a : nat,
+        Sharing.live (Indexed.graph_of L) x ->
+        Sharing.label (Indexed.graph_of L) x = inr a -> Interface.incoming (Indexed.graph_of L) x) /\
+       SumFamily.compatible (Indexed.graph_of L :: Indexed.graph_of R :: nil)
+Closed under the global context
+
+ClassWitness.beside_empty
+     : forall D : Wiring.Drag, Indexed.beside D Sums.empty D
+Closed under the global context
+
+ClassWitness.at_rule
+     : BalancedLift.direct (Submission.instances ClassWitness.one_rule) false ClassWitness.spread
+         ClassWitness.result
+Closed under the global context
+
+ClassWitness.shared_direct_normal
+     : forall Y : Indexed.named,
+       ~ BalancedLift.direct (Submission.instances ClassWitness.one_rule) false ClassWitness.shared Y
+Closed under the global context
+
+ClassWitness.at_rule_unindexed
+     : TermBridge.application ClassWitness.arity ClassWitness.one_rule
+         (Indexed.graph_of ClassWitness.spread) (Indexed.graph_of ClassWitness.result)
+Closed under the global context
+
+ClassWitness.shared_normal_unindexed
+     : forall Y : Sharing.graph,
+       ~
+       TermBridge.application ClassWitness.arity ClassWitness.one_rule
+         (Indexed.graph_of ClassWitness.shared) Y
+Closed under the global context
+
+ClassWitness.normal_representative
+     : (forall Y : Indexed.named,
+        ~ BalancedLift.direct (Submission.instances ClassWitness.one_rule) false ClassWitness.shared Y) /\
+       Indexed.indexed ClassWitness.shared ClassWitness.spread /\
+       BalancedLift.direct (Submission.instances ClassWitness.one_rule) false ClassWitness.spread
+         ClassWitness.result /\ ~ Indexed.indexed ClassWitness.shared ClassWitness.result
+Closed under the global context
+
+DecideIndexed.coversb_spec
+     : forall (D E : Indexed.named) (b : nat -> nat -> bool),
+       (forall x y : nat, b x y = true <-> Sharing.bisim (Indexed.graph_of D) (Indexed.graph_of E) x y) ->
+       DecideIndexed.coversb D E b = true <-> DecideIndexed.covers_index D E
+Closed under the global context
+
+DecideIndexed.covers_index_spec
+     : forall D E : Indexed.named,
+       DecideIndexed.covers_index D E /\ DecideIndexed.covers_index E D <-> Indexed.indexed D E
+Closed under the global context
+
+DecideIndexed.indexedb_spec
+     : forall D E : Indexed.named, DecideIndexed.indexedb D E = true <-> Indexed.indexed D E
+Closed under the global context
+
+DecideIndexedTests.swap_valid
+     : ExplicitMaps.fibre_map (Indexed.graph_of DecideIndexedTests.pair)
+         (Indexed.graph_of DecideIndexedTests.pair) DecideIndexedTests.swap
+Closed under the global context
+
+DecideIndexedTests.same_graph_identity
+     : DecideIndexed.indexedb DecideIndexedTests.pair
+         (ExplicitMaps.carry DecideIndexedTests.pair DecideIndexedTests.pair
+            (ExplicitMaps.forget_names (ExplicitMaps.root_identity DecideIndexedTests.pair))) = true
+Closed under the global context
+
+DecideIndexedTests.same_graph_swapped
+     : DecideIndexed.indexedb DecideIndexedTests.pair
+         (ExplicitMaps.carry DecideIndexedTests.pair DecideIndexedTests.pair
+            DecideIndexedTests.swap_valid) = false
+Closed under the global context
+
+DecideIndexedTests.only_multiplicity_differs
+     : DecideIndexed.indexedb DecideIndexedTests.pair
+         (DecideIndexedTests.constants (fun x : nat => x) (fun _ : nat => 2)) = false
+Closed under the global context
+
+DecideIndexedTests.hidden_value_differs
+     : DecideIndexed.indexedb
+         (DecideIndexedTests.constants (fun x : nat => x) DecideIndexedTests.first_only)
+         (DecideIndexedTests.constants (fun _ : nat => 0) DecideIndexedTests.first_only) = false
+Closed under the global context
+
+DecideIndexedTests.twins_swap_valid
+     : ExplicitMaps.fibre_map (Indexed.graph_of DecideIndexedTests.twins)
+         (Indexed.graph_of DecideIndexedTests.twins) DecideIndexedTests.swap
+Closed under the global context
+
+DecideIndexedTests.equal_values_swapped
+     : DecideIndexed.indexedb DecideIndexedTests.twins
+         (ExplicitMaps.carry DecideIndexedTests.twins DecideIndexedTests.twins
+            DecideIndexedTests.twins_swap_valid) = true
+Closed under the global context
+
+DecisionTests.representative_fails
+     : let r := Submission.instances ClassWitness.one_rule in
+       NormalClasses.representative_normal r ClassWitness.shared /\
+       ~ NormalClasses.closed_class r ClassWitness.shared /\
+       ~ NormalClasses.class_normal r ClassWitness.shared
+Closed under the global context
+
+DecisionTests.no_instances
+     : forall D E : Indexed.named, ~ Submission.instances DecisionTests.none D E
+Closed under the global context
+
+DecisionTests.every_class_normal
+     : forall D : Indexed.named, NormalClasses.class_normal (Submission.instances DecisionTests.none) D
+Closed under the global context
+
+DecisionTests.computes_identity
+     : forall ar : nat -> nat,
+       NormalDecision.computes_classes DecisionTests.none (DecisionTests.identity_nf ar)
+Closed under the global context
+
+DecisionTests.trivial_rank
+     : forall ar : nat -> nat, Sig89.ranked ar DecisionTests.none
+Closed under the global context
+
+DecisionTests.trivial_sound
+     : forall ar : nat -> nat, RankedSubmission.ranked_sound ar DecisionTests.none DecisionTests.none
+Closed under the global context
+
+DecisionTests.trivial_test
+     : forall ar : nat -> nat, RankedSubmission.ranked_test ar DecisionTests.none DecisionTests.none
+Closed under the global context
+
+DecisionTests.empty_confluent
+     : forall ar : nat -> nat, Sig89.fixed_confluence ar (Submission.instances DecisionTests.none)
+Closed under the global context
+
+DecisionTests.good_constants
+     : forall f m : nat -> nat,
+       Wiring.Good DecisionTests.nullary (Indexed.graph_of (DecideIndexedTests.constants f m))
+Closed under the global context
+
+DecisionTests.identity_spec
+     : forall (D E : Indexed.named) (f : nat -> nat)
+         (X : Wiring.Good DecisionTests.nullary (Indexed.graph_of D))
+         (Y : Wiring.Good DecisionTests.nullary (Indexed.graph_of E)),
+       AnyRootMap.try_map (DecisionTests.identity_nf DecisionTests.nullary) D E X Y f = true <->
+       AnyRootMap.congruent_by DecisionTests.nullary DecisionTests.none D E f
+Closed under the global context
+
+DecisionTests.swap_fails
+     : ~
+       AnyRootMap.congruent_by DecisionTests.nullary DecisionTests.none DecideIndexedTests.pair
+         DecideIndexedTests.pair DecideIndexedTests.swap
+Closed under the global context
+
+DecisionTests.identity_succeeds
+     : AnyRootMap.congruent_by DecisionTests.nullary DecisionTests.none DecideIndexedTests.pair
+         DecideIndexedTests.pair (fun x : nat => x)
+Closed under the global context
+
+DecisionTests.search_succeeds
+     : AnyRootMap.some_map (DecisionTests.identity_nf DecisionTests.nullary) DecideIndexedTests.pair
+         DecideIndexedTests.pair (DecisionTests.good_constants (fun x : nat => x) (fun _ : nat => 1))
+         (DecisionTests.good_constants (fun x : nat => x) (fun _ : nat => 1)) = true
+Closed under the global context
+
+DecisionTests.search_wrong_roots
+     : AnyRootMap.some_map (DecisionTests.identity_nf DecisionTests.nullary) DecideIndexedTests.pair
+         (DecideIndexedTests.constants (fun x : nat => x) (fun _ : nat => 2))
+         (DecisionTests.good_constants (fun x : nat => x) (fun _ : nat => 1))
+         (DecisionTests.good_constants (fun x : nat => x) (fun _ : nat => 2)) = false
+Closed under the global context
+
+DecisionTests.empty_support
+     : let X := DecideIndexedTests.constants (fun x : nat => x) (fun _ : nat => 0) in
+       AnyRootMap.some_map (DecisionTests.identity_nf DecisionTests.nullary) X X
+         (DecisionTests.good_constants (fun x : nat => x) (fun _ : nat => 0))
+         (DecisionTests.good_constants (fun x : nat => x) (fun _ : nat => 0)) = true
+Closed under the global context
+
+DecisionTests.unrooted_difference
+     : AnyRootMap.some_map (DecisionTests.identity_nf DecisionTests.nullary)
+         (DecideIndexedTests.constants (fun x : nat => x) (fun _ : nat => 0))
+         (DecideIndexedTests.constants (fun _ : nat => 0) (fun _ : nat => 0))
+         (DecisionTests.good_constants (fun x : nat => x) (fun _ : nat => 0))
+         (DecisionTests.good_constants (fun _ : nat => 0) (fun _ : nat => 0)) = false
+Closed under the global context
+
+DirectTerm.only_tree
+     : forall (G : Terms.TermDrag.W.Drag) (t : Terms.TermDrag.tree) (i : nat),
+       ForestResult.forest_encoded G (Terms.TermDrag.join t Terms.TermDrag.empty) (i :: nil) ->
+       TermsForward.NamedTrees.encoded G t i
+Closed under the global context
+
+DirectTerm.attach_direct
+     : forall (A : TermsForward.NamedTrees.cells) (K : Terms.TermDrag.context) 
+         (z o : nat) (k : list nat) (p : Terms.TermDrag.tree) (i : nat) (u : list nat)
+         (b : Terms.TermDrag.table) (stock : list Terms.TermDrag.tree) (c m : list nat),
+       TermsForward.NamedTrees.view A (Terms.TermDrag.fill K (Terms.TermDrag.spr z)) o k ->
+       TermsForward.NamedTrees.view A p i u ->
+       TermsForward.NamedTrees.views A (Terms.TermDrag.kids stock) c m ->
+       List.NoDup (k ++ u ++ m) ->
+       TermsForward.NamedTrees.clean_supply b K p z ->
+       Permutation.Permutation stock (Terms.TermDrag.inventory b p) ->
+       let C := StockWiring.ambient A K o k c m in
+       exists (G : Terms.TermDrag.W.Drag) (w : Terms.TermDrag.W.Board),
+         TermsForward.NamedTrees.product_data G C (TermsForward.NamedTrees.graph A (i :: nil) u) w i /\
+         TermsForward.NamedTrees.injective w /\
+         DirectTerm.direct_targets A u b w C /\
+         StockBuild.frame_domain A K k z w /\
+         (forall x : nat, List.In x m -> w x = None) /\
+         (forall y : nat, List.In y c -> exists x : nat, w x = Some y) /\
+         TermsForward.NamedTrees.encoded (Terms.TermDrag.W.wired G w)
+           (Terms.TermDrag.fill K (Terms.TermDrag.inst (Terms.TermDrag.read b) p))
+           (Terms.TermDrag.W.rho G w (StockWiring.entry K o i))
+Closed under the global context
+
+DirectTerm.no_surplus
+     : forall (ar : nat -> nat) (p q : Terms.TermDrag.tree) (K : Terms.TermDrag.context)
+         (b : Terms.TermDrag.table) (X Y : Terms.TermDrag.W.Drag) (s t : Terms.TermDrag.tree)
+         (a d : nat),
+       Terms.TermDrag.W.Good ar X ->
+       Terms.TermDrag.W.Good ar Y ->
+       TermsForward.NamedTrees.encoded X s a ->
+       TermsForward.NamedTrees.encoded Y t d ->
+       Terms.TermDrag.product b K p s (Terms.TermDrag.inventory b p) ->
+       Terms.TermDrag.product b K q t (Terms.TermDrag.inventory b q) ->
+       Permutation.Permutation (Terms.TermDrag.inventory b p) (Terms.TermDrag.inventory b q) ->
+       TermBridge.common_application ar (LiteralRule.literal_rule ar p q) X Y
+Closed under the global context
+
+DirectTerm.partial_instance
+     : forall (l r : Terms.TermDrag.tree) (K : Terms.TermDrag.context) (theta : Terms.TermDrag.subst),
+       Terms.TermDrag.fresh l (Terms.TermDrag.fill K (Terms.TermDrag.inst theta l)) ->
+       forall p : Terms.TermDrag.tree,
+       List.incl (Terms.TermDrag.vars p) (Terms.TermDrag.vars l) ->
+       let b := DirectTerm.paired_table l r theta in
+       let d := DirectTerm.delta l r theta in
+       Terms.TermDrag.product b K (Terms.TermDrag.inst d p)
+         (Terms.TermDrag.fill K (Terms.TermDrag.inst theta p))
+         (Terms.TermDrag.inventory b (Terms.TermDrag.inst d p)) /\
+       Terms.TermDrag.inventory b (Terms.TermDrag.inst d p) =
+       List.map theta (List.filter (Terms.TermDrag.paired l r) (Terms.TermDrag.vars p))
+Closed under the global context
+
+DirectTerm.direct_after_94
+     : forall (ar : nat -> nat) (l r : Terms.TermDrag.tree) (K : Terms.TermDrag.context)
+         (theta : Terms.TermDrag.subst) (X Y : Terms.TermDrag.W.Drag) (a d : nat),
+       Terms.TermDrag.good_rule l r ->
+       Terms.TermDrag.fresh l (Terms.TermDrag.fill K (Terms.TermDrag.inst theta l)) ->
+       Terms.TermDrag.W.Good ar X ->
+       Terms.TermDrag.W.Good ar Y ->
+       TermsForward.NamedTrees.encoded X (Terms.TermDrag.fill K (Terms.TermDrag.inst theta l)) a ->
+       TermsForward.NamedTrees.encoded Y (Terms.TermDrag.fill K (Terms.TermDrag.inst theta r)) d ->
+       let u := DirectTerm.delta l r theta in
+       let B := LiteralRule.literal_rule ar (Terms.TermDrag.inst u l) (Terms.TermDrag.inst u r) in
+       TermBridge.common_application ar B X Y /\ TermBridge.application ar B X Y
+Closed under the global context
+
+DirectTerm.shift_count
+     : forall (n : nat) (t : Terms.TermDrag.tree) (x : nat),
+       Terms.TermDrag.occ (Terms.TermDrag.inst (MaxCopies.renameN n) t) (n + x) =
+       Terms.TermDrag.occ t x
+Closed under the global context
+
+DirectTerm.direct_fresh_variant
+     : forall (ar : nat -> nat) (l r : Terms.TermDrag.tree) (K : Terms.TermDrag.context)
+         (theta : Terms.TermDrag.subst) (X Y : Terms.TermDrag.W.Drag) (a d : nat),
+       Terms.TermDrag.good_rule l r ->
+       Terms.TermDrag.W.Good ar X ->
+       Terms.TermDrag.W.Good ar Y ->
+       TermsForward.NamedTrees.encoded X (Terms.TermDrag.fill K (Terms.TermDrag.inst theta l)) a ->
+       TermsForward.NamedTrees.encoded Y (Terms.TermDrag.fill K (Terms.TermDrag.inst theta r)) d ->
+       exists n : nat,
+         let l' := Terms.TermDrag.inst (MaxCopies.renameN n) l in
+         let r' := Terms.TermDrag.inst (MaxCopies.renameN n) r in
+         let theta' := Terms.TermDrag.read (Terms.TermDrag.connect theta n) in
+         let u := DirectTerm.delta l' r' theta' in
+         let B := LiteralRule.literal_rule ar (Terms.TermDrag.inst u l') (Terms.TermDrag.inst u r') in
+         Terms.TermDrag.fresh l' (Terms.TermDrag.fill K (Terms.TermDrag.inst theta l)) /\
+         Terms.TermDrag.inst theta' l' = Terms.TermDrag.inst theta l /\
+         Terms.TermDrag.inst theta' r' = Terms.TermDrag.inst theta r /\
+         (forall x : nat,
+          u (n + x) = (if Terms.TermDrag.paired l r x then Terms.TermDrag.spr (n + x) else theta x)) /\
+         TermBridge.common_application ar B X Y /\ TermBridge.application ar B X Y
+Closed under the global context
+
+Incomparable.example_ok
+     : forall b : bool, Sharing.graph_ok (Incomparable.example b)
+Closed under the global context
+
+Incomparable.valid_example
+     : forall b : bool,
+       Category.object Incomparable.arity (Incomparable.example b) /\
+       Wiring.Good Incomparable.arity (Incomparable.example b)
+Closed under the global context
+
+Incomparable.equal_by_sharing
+     : Sharing.sharing (Incomparable.example true) (Incomparable.example false)
+Closed under the global context
+
+Incomparable.f_nodes
+     : forall (b : bool) (x : nat),
+       x = 0 \/ x = 1 \/ x = 2 -> Category.internal (Incomparable.example b) x
+Closed under the global context
+
+Incomparable.forced_images
+     : forall (b c : bool) (h : Category.cmap),
+       Category.arrow (Incomparable.example b) (Incomparable.example c) h ->
+       Category.cv h 0 = 0 /\ Category.cv h 1 = 1 /\ Category.cv h 2 = 2
+Closed under the global context
+
+Incomparable.no_arrow
+     : forall (b : bool) (h : Category.cmap),
+       ~ Category.arrow (Incomparable.example b) (Incomparable.example (negb b)) h
+Closed under the global context
+
+Incomparable.incomparable
+     : Sharing.sharing (Incomparable.example true) (Incomparable.example false) /\
+       ~
+       (exists h : Category.cmap,
+          Category.arrow (Incomparable.example true) (Incomparable.example false) h) /\
+       ~
+       (exists h : Category.cmap,
+          Category.arrow (Incomparable.example false) (Incomparable.example true) h)
+Closed under the global context
+
+IndexedClosure.generated_index
+     : forall (D E : Indexed.named) (f : nat -> nat),
+       MappedCongruence.mapped_generated Indexed.indexed D E f <->
+       RootMaps.root_map D E f /\
+       ExplicitMaps.mapped_sharing (Indexed.graph_of D) (Indexed.graph_of E) f
+Closed under the global context
+
+IndexedClosure.compare_separate
+     : forall D E P Q : Indexed.named,
+       Indexed.indexed D E -> Independent.separate_plug D E P Q -> Indexed.indexed P Q
+Closed under the global context
+
+IndexedClosure.compare_sum
+     : forall (D E K P Q : Indexed.named) (eta : nat -> nat),
+       RootMaps.root_map D E eta ->
+       ExplicitMaps.mapped_sharing (Indexed.graph_of D) (Indexed.graph_of E) eta ->
+       NamedWeakening.literal D K P ->
+       NamedWeakening.literal E K Q ->
+       RootMaps.root_map P Q (MappedCongruence.sum_map (Indexed.graph_of D) eta) /\
+       ExplicitMaps.mapped_sharing (Indexed.graph_of P) (Indexed.graph_of Q)
+         (MappedCongruence.sum_map (Indexed.graph_of D) eta)
+Closed under the global context
+
+IndexedClosure.no_equations
+     : forall (D E : Indexed.named) (f : nat -> nat),
+       MappedCongruence.mapped_generated (fun _ _ : Indexed.named => False) D E f <->
+       RootMaps.root_map D E f /\
+       ExplicitMaps.mapped_sharing (Indexed.graph_of D) (Indexed.graph_of E) f
+Closed under the global context
+
+LoopExample.solitary_survivor
+     : forall (X G : Wiring.Drag) (w : Wiring.Board) (u : nat),
+       Sharing.verts X = (u :: nil)%list ->
+       Sharing.equimorphic X (Sharing.output G w) ->
+       forall i j : nat,
+       Sharing.live (Sharing.output G w) i -> Sharing.live (Sharing.output G w) j -> i = j
+Closed under the global context
+
+LoopExample.forced_cycle
+     : forall (L R : Sharing.graph) (C D G H : Wiring.Drag) (w v : Sharing.board) 
+         (k eta : nat -> nat) (f i s j a : nat),
+       Sharing.live L i ->
+       Sharing.label L i = inl f ->
+       Sharing.live L s ->
+       Sharing.label L s = inr a ->
+       Sharing.live R j ->
+       Sharing.label R j = inr a ->
+       (forall z : nat, Indexed.rooted R z -> z = j) ->
+       Indexed.board_ok L C G w ->
+       Indexed.board_ok R D H v ->
+       Sharing.compatible_context L R C D w v k eta ->
+       (forall x y : nat,
+        Sharing.live (Sharing.output G w) x -> Sharing.live (Sharing.output G w) y -> x = y) -> False
+Closed under the global context
+
+LoopExample.loop_no_step
+     : forall (ar : nat -> nat) (f x : nat) (Y : Sharing.graph),
+       ~
+       TermBridge.application ar
+         (LiteralRule.literal_rule ar (LoopExample.fx f x) (Terms.TermDrag.spr x)) 
+         (LoopExample.loop f) Y
+Closed under the global context
+
+LoopExample.wires_decrease
+     : forall i j : nat,
+       Wiring.reaches LoopExample.wires i j -> LoopExample.level j < LoopExample.level i
+Closed under the global context
+
+LoopExample.wires_valid
+     : forall f x : nat, Wiring.valid (LoopExample.total f x) LoopExample.wires
+Closed under the global context
+
+LoopExample.left_board_ok
+     : forall f x : nat,
+       Indexed.board_ok (LoopExample.left f x) (LoopExample.context f x) (LoopExample.total f x)
+         LoopExample.wires
+Closed under the global context
+
+LoopExample.left_extension
+     : forall f x : nat,
+       TermsForward.NamedTrees.encoded (LoopExample.left f x) (LoopExample.fx f x) 0 /\
+       TermsForward.NamedTrees.encoded (LoopExample.context f x) (Terms.TermDrag.spr (S x)) 2 /\
+       Indexed.board_ok (LoopExample.left f x) (LoopExample.context f x) (LoopExample.total f x)
+         LoopExample.wires /\
+       Sharing.equimorphic (LoopExample.loop f)
+         (Sharing.output (LoopExample.total f x) LoopExample.wires)
+Closed under the global context
+
+LoopExample.no_completion
+     : forall (f x : nat) (R : Terms.TermDrag.W.Drag) (j : nat) (D H : Wiring.Drag) 
+         (v : Sharing.board) (k eta : nat -> nat),
+       TermsForward.NamedTrees.encoded R (Terms.TermDrag.spr x) j ->
+       Indexed.board_ok R D H v ->
+       ~
+       Sharing.compatible_context (LoopExample.left f x) R (LoopExample.context f x) D
+         LoopExample.wires v k eta
+Closed under the global context
+
+NormalClasses.ordinary_or_sharing
+     : forall (r : ChurchRosser.Rel Indexed.named) (X Y : Indexed.named),
+       Indexed.named_steps r X Y <-> Indexed.indexed X Y \/ BalancedLift.direct r false X Y
+Closed under the global context
+
+NormalClasses.class_normal_closed
+     : forall (r : ChurchRosser.Rel Indexed.named) (N : Indexed.named),
+       NormalClasses.class_normal r N -> NormalClasses.closed_class r N
+Closed under the global context
+
+NormalClasses.normal_is_invariant
+     : forall (r : ChurchRosser.Rel Indexed.named) (N M : Indexed.named),
+       Indexed.indexed N M -> NormalClasses.class_normal r N <-> NormalClasses.class_normal r M
+Closed under the global context
+
+NormalClasses.path_in_class
+     : forall (r : ChurchRosser.Rel Indexed.named) (N : Indexed.named),
+       NormalClasses.closed_class r N ->
+       forall X Y : Indexed.named,
+       Indexed.indexed N X -> ChurchRosser.path (Indexed.named_steps r) X Y -> Indexed.indexed N Y
+Closed under the global context
+
+NormalClasses.closed_class_iff
+     : forall (r : ChurchRosser.Rel Indexed.named) (N : Indexed.named),
+       NormalClasses.closed_class r N <->
+       (forall Y : Indexed.named, ChurchRosser.path (Indexed.named_steps r) N Y -> Indexed.indexed N Y)
+Closed under the global context
+
+NormalClasses.comparison_join
+     : forall (r : ChurchRosser.Rel Indexed.named) (D E P Q : Indexed.named) (f a b : nat -> nat),
+       ExplicitMaps.walk r D P a ->
+       ExplicitMaps.walk r E Q b ->
+       ExplicitMaps.mapped_sharing (Indexed.graph_of P) (Indexed.graph_of Q)
+         (fun x : nat => b (f (ExplicitMaps.inverse (Indexed.graph_of D) a x))) ->
+       ExplicitMaps.map_join r D E f
+Closed under the global context
+
+NormalClasses.joins_convert
+     : forall (r : ChurchRosser.Rel Indexed.named) (D E : Indexed.named),
+       Indexed.named_joins r D E -> ChurchRosser.convert (Indexed.named_steps r) D E
+Closed under the global context
+
+NormalClasses.convert_closed
+     : forall (ar : nat -> nat) (R : Submission.assertions),
+       Sig89.ranked ar R ->
+       Sig89.fixed_confluence ar (Submission.instances R) ->
+       forall P Q : Indexed.named,
+       Wiring.Good ar (Indexed.graph_of P) ->
+       NormalClasses.closed_class (Submission.instances R) P ->
+       NormalClasses.closed_class (Submission.instances R) Q ->
+       ChurchRosser.convert (Indexed.named_steps (Submission.instances R)) P Q -> Indexed.indexed P Q
+Closed under the global context
+
+NormalClasses.compare_paths
+     : forall (ar : nat -> nat) (R : Submission.assertions),
+       Sig89.ranked ar R ->
+       Sig89.fixed_confluence ar (Submission.instances R) ->
+       forall (D E P Q : Indexed.named) (f a b : nat -> nat),
+       RootMaps.root_map D E f ->
+       Wiring.Good ar (Indexed.graph_of D) ->
+       ExplicitMaps.walk (Submission.instances R) D P a ->
+       ExplicitMaps.walk (Submission.instances R) E Q b ->
+       NormalClasses.closed_class (Submission.instances R) P ->
+       NormalClasses.closed_class (Submission.instances R) Q ->
+       ExplicitMaps.map_join (Submission.instances R) D E f <->
+       ExplicitMaps.mapped_sharing (Indexed.graph_of P) (Indexed.graph_of Q)
+         (fun x : nat => b (f (ExplicitMaps.inverse (Indexed.graph_of D) a x)))
+Closed under the global context
+
+NormalClasses.unique_normal_class
+     : forall (ar : nat -> nat) (R : Submission.assertions),
+       Sig89.ranked ar R ->
+       Sig89.fixed_confluence ar (Submission.instances R) ->
+       forall (D P Q : Indexed.named) (a b : nat -> nat),
+       Wiring.Good ar (Indexed.graph_of D) ->
+       ExplicitMaps.walk (Submission.instances R) D P a ->
+       ExplicitMaps.walk (Submission.instances R) D Q b ->
+       NormalClasses.closed_class (Submission.instances R) P ->
+       NormalClasses.closed_class (Submission.instances R) Q ->
+       ExplicitMaps.mapped_sharing (Indexed.graph_of P) (Indexed.graph_of Q)
+         (fun x : nat => b (ExplicitMaps.inverse (Indexed.graph_of D) a x))
+Closed under the global context
+
+NormalDecision.normal_form_criterion
+     : forall (ar : nat -> nat) (B R : Submission.assertions),
+       Sig89.ranked ar B ->
+       Sig89.ranked ar R ->
+       Sig89.fixed_confluence ar (Submission.instances R) ->
+       RankedSubmission.ranked_test ar B R ->
+       RankedSubmission.ranked_sound ar B R ->
+       forall (D E P Q : Indexed.named) (eta : nat -> nat)
+         (F : ExplicitMaps.fibre_map (Indexed.graph_of D) (Indexed.graph_of E) eta),
+       Wiring.Good ar (Indexed.graph_of D) ->
+       Wiring.Good ar (Indexed.graph_of E) ->
+       forall alpha beta : nat -> nat,
+       ExplicitMaps.walk (Submission.instances R) D P alpha ->
+       ExplicitMaps.walk (Submission.instances R) (ExplicitMaps.carry D E F) Q beta ->
+       NormalClasses.class_normal (Submission.instances R) P ->
+       NormalClasses.class_normal (Submission.instances R) Q ->
+       RankedSubmission.ranked_generated ar B D (ExplicitMaps.carry D E F) eta <->
+       ExplicitMaps.mapped_sharing (Indexed.graph_of P) (Indexed.graph_of Q)
+         (fun x : nat => beta (eta (ExplicitMaps.inverse (Indexed.graph_of D) alpha x)))
+Closed under the global context
+
+NormalDecision.decide_join_at
+     : forall (ar : nat -> nat) (R : Submission.assertions),
+       Sig89.ranked ar R ->
+       Sig89.fixed_confluence ar (Submission.instances R) ->
+       forall nf : NormalDecision.algorithm ar,
+       NormalDecision.computes_classes R nf ->
+       forall (D E : Indexed.named) (eta : nat -> nat)
+         (F : ExplicitMaps.fibre_map (Indexed.graph_of D) (Indexed.graph_of E) eta)
+         (X : Wiring.Good ar (Indexed.graph_of D)) (Y : Wiring.Good ar (Indexed.graph_of E)),
+       NormalDecision.decide_at nf D E F X Y = true <->
+       ExplicitMaps.map_join (Submission.instances R) D (ExplicitMaps.carry D E F) eta
+Closed under the global context
+
+NormalDecision.decide_at_spec
+     : forall (ar : nat -> nat) (B R : Submission.assertions),
+       Sig89.ranked ar B ->
+       Sig89.ranked ar R ->
+       Sig89.fixed_confluence ar (Submission.instances R) ->
+       RankedSubmission.ranked_test ar B R ->
+       RankedSubmission.ranked_sound ar B R ->
+       forall nf : NormalDecision.algorithm ar,
+       NormalDecision.computes_classes R nf ->
+       forall (D E : Indexed.named) (eta : nat -> nat)
+         (F : ExplicitMaps.fibre_map (Indexed.graph_of D) (Indexed.graph_of E) eta)
+         (X : Wiring.Good ar (Indexed.graph_of D)) (Y : Wiring.Good ar (Indexed.graph_of E)),
+       NormalDecision.decide_at nf D E F X Y = true <->
+       RankedSubmission.ranked_generated ar B D (ExplicitMaps.carry D E F) eta
+Closed under the global context
+
+OpeningExample.pattern_good
+     : forall r : bool, Wiring.Good OpeningExample.rank (OpeningExample.pattern r)
+Closed under the global context
+
+OpeningExample.context_good
+     : forall s : bool, Wiring.Good OpeningExample.rank (OpeningExample.constants s)
+Closed under the global context
+
+OpeningExample.before_good
+     : forall r s : bool, Wiring.Good OpeningExample.rank (OpeningExample.before r s)
+Closed under the global context
+
+OpeningExample.after_good
+     : forall r s : bool, Wiring.Good OpeningExample.rank (OpeningExample.after r s)
+Closed under the global context
+
+OpeningExample.pattern_tree
+     : forall r : bool,
+       TermsForward.NamedTrees.encoded (OpeningExample.pattern r)
+         (ClassWitness.twice (OpeningExample.sym r) 0) (OpeningExample.head r)
+Closed under the global context
+
+OpeningExample.instance_ok
+     : Submission.instances OpeningExample.opening_rule (OpeningExample.side false)
+         (OpeningExample.side true)
+Closed under the global context
+
+OpeningExample.side_by_side
+     : forall r s : bool,
+       Indexed.beside (OpeningExample.pattern r) (OpeningExample.constants s)
+         (OpeningExample.before r s)
+Closed under the global context
+
+OpeningExample.valid_wires
+     : forall r s : bool, Wiring.valid (OpeningExample.before r s) (OpeningExample.switch r s)
+Closed under the global context
+
+OpeningExample.wired_ok
+     : forall r s : bool,
+       Indexed.board_ok (OpeningExample.pattern r) (OpeningExample.constants s)
+         (OpeningExample.before r s) (OpeningExample.switch r s)
+Closed under the global context
+
+OpeningExample.the_two_boards
+     : forall s : bool,
+       Pair87.operation (OpeningExample.side false) (OpeningExample.side true)
+         (OpeningExample.constants s) (OpeningExample.before false s) (OpeningExample.before true s)
+         (OpeningExample.switch false s) (OpeningExample.switch true s) (fun _ : nat => 3)
+Closed under the global context
+
+OpeningExample.products
+     : forall r s : bool,
+       Sharing.equimorphism (OpeningExample.after r s)
+         (Sharing.output (OpeningExample.before r s) (OpeningExample.switch r s)) 
+         (fun x : nat => x)
+Closed under the global context
+
+OpeningExample.same_representation
+     : forall s : bool,
+       TermBridge.application OpeningExample.rank OpeningExample.opening_rule
+         (OpeningExample.after false s) (OpeningExample.after true s)
+Closed under the global context
+
+OpeningExample.direct_iff
+     : forall s t : bool,
+       TermBridge.application OpeningExample.rank OpeningExample.opening_rule
+         (OpeningExample.after false s) (OpeningExample.after true t) <-> s = t
+Closed under the global context
+
+OpeningExample.context_values
+     : forall x y : nat,
+       Sharing.live (OpeningExample.constants false) x ->
+       Sharing.live (OpeningExample.constants true) y ->
+       Sharing.bisim (OpeningExample.constants false) (OpeningExample.constants true) x y
+Closed under the global context
+
+OpeningExample.context_sharing
+     : Sharing.sharing (OpeningExample.constants false) (OpeningExample.constants true)
+Closed under the global context
+
+OpeningExample.contexts_no_root_map
+     : forall eta : nat -> nat,
+       ~ ExplicitMaps.fibre_map (OpeningExample.constants false) (OpeningExample.constants true) eta
+Closed under the global context
+
+OpeningExample.single_name
+     : forall (G : Wiring.Drag) (i : nat),
+       RootMaps.support G = (i :: nil)%list ->
+       forall x y : nat, Indexed.rooted G x -> Indexed.rooted G y -> 0 = 0 -> x = y
+Closed under the global context
+
+OpeningExample.after_support
+     : forall r s : bool,
+       RootMaps.support (OpeningExample.after r s) = (OpeningExample.head r :: nil)%list
+Closed under the global context
+
+OpeningExample.output_support
+     : forall r s : bool,
+       RootMaps.support (Sharing.output (OpeningExample.before r s) (OpeningExample.switch r s)) =
+       (OpeningExample.head r :: nil)%list
+Closed under the global context
+
+OpeningExample.unique_site
+     : forall (r s : bool) (x : nat),
+       Indexed.rooted (Indexed.graph_of (OpeningExample.produced r s)) x <-> x = OpeningExample.head r
+Closed under the global context
+
+OpeningExample.site_match
+     : forall s : bool,
+       Indexed.mates (OpeningExample.produced false s) (OpeningExample.produced true s) 0 3
+Closed under the global context
+
+OpeningExample.residual_pair
+     : forall s : bool,
+       Pair87.traces (OpeningExample.side false) (OpeningExample.side true)
+         (OpeningExample.constants s) (OpeningExample.produced false s)
+         (OpeningExample.produced true s)
+Closed under the global context
+
+OpeningExample.indexed_direct
+     : forall s : bool,
+       BalancedLift.direct (Submission.instances OpeningExample.opening_rule) false
+         (OpeningExample.endpoint false s) (OpeningExample.endpoint true s)
+Closed under the global context
+
+OpeningExample.same_points
+     : forall r s t : bool, Indexed.indexed (OpeningExample.endpoint r s) (OpeningExample.endpoint r t)
+Closed under the global context
+
+OpeningExample.after_change
+     : forall s t : bool,
+       exists Z : Indexed.named,
+         Indexed.indexed (OpeningExample.endpoint false s) Z /\
+         BalancedLift.direct (Submission.instances OpeningExample.opening_rule) false Z
+           (OpeningExample.endpoint true t)
+Closed under the global context
+
+OpeningExample.indexed_direct_iff
+     : forall s t : bool,
+       BalancedLift.direct (Submission.instances OpeningExample.opening_rule) false
+         (OpeningExample.endpoint false s) (OpeningExample.endpoint true t) <-> 
+       s = t
+Closed under the global context
+
+OpeningExample.modulo_path
+     : forall s t : bool,
+       ChurchRosser.path (Indexed.named_steps (Submission.instances OpeningExample.opening_rule))
+         (OpeningExample.endpoint false s) (OpeningExample.endpoint true t)
+Closed under the global context
+
+ResidualExample.pat_good
+     : forall r : bool, Wiring.Good ResidualExample.rank (ResidualExample.pat r)
+Closed under the global context
+
+ResidualExample.ctx_good
+     : Wiring.Good ResidualExample.rank ResidualExample.ctx
+Closed under the global context
+
+ResidualExample.before_good
+     : forall r : bool, Wiring.Good ResidualExample.rank (ResidualExample.before r)
+Closed under the global context
+
+ResidualExample.single_root
+     : forall r : bool, RootMaps.support (ResidualExample.pat r) = ((if r then 5 else 3) :: nil)%list
+Closed under the global context
+
+ResidualExample.distinct_names
+     : forall (r : bool) (x y : nat),
+       Indexed.rooted (ResidualExample.pat r) x ->
+       Indexed.rooted (ResidualExample.pat r) y -> 0 = 0 -> x = y
+Closed under the global context
+
+ResidualExample.three_roots
+     : RootMaps.root_map (ResidualExample.side false) (ResidualExample.side true) ResidualExample.eta
+Closed under the global context
+
+ResidualExample.legal_patterns
+     : PatternBalance.from_roots (ResidualExample.pat false) /\
+       PatternBalance.from_roots (ResidualExample.pat true) /\
+       (forall x a : nat,
+        Sharing.live (ResidualExample.pat false) x ->
+        Sharing.label (ResidualExample.pat false) x = inr a ->
+        Interface.incoming (ResidualExample.pat false) x) /\
+       SumFamily.compatible (ResidualExample.pat false :: ResidualExample.pat true :: nil)
+Closed under the global context
+
+ResidualExample.separate_parts
+     : forall r : bool,
+       Indexed.beside (ResidualExample.pat r) ResidualExample.ctx (ResidualExample.before r)
+Closed under the global context
+
+ResidualExample.increasing
+     : forall (r : bool) (x y : nat), ResidualExample.wires r x = Some y -> x < y
+Closed under the global context
+
+ResidualExample.rises
+     : forall (r : bool) (x y : nat), Wiring.reaches (ResidualExample.wires r) x y -> x < y
+Closed under the global context
+
+ResidualExample.valid_wires
+     : forall r : bool, Wiring.valid (ResidualExample.before r) (ResidualExample.wires r)
+Closed under the global context
+
+ResidualExample.extension_ok
+     : forall r : bool,
+       Indexed.board_ok (ResidualExample.pat r) ResidualExample.ctx (ResidualExample.before r)
+         (ResidualExample.wires r)
+Closed under the global context
+
+ResidualExample.common_operation
+     : Pair87.operation (ResidualExample.side false) (ResidualExample.side true) ResidualExample.ctx
+         (ResidualExample.before false) (ResidualExample.before true) (ResidualExample.wires false)
+         (ResidualExample.wires true) ResidualExample.eta
+Closed under the global context
+
+ResidualExample.compatibility
+     : Sharing.compatible_context (ResidualExample.pat false) (ResidualExample.pat true)
+         ResidualExample.ctx ResidualExample.ctx (ResidualExample.wires false)
+         (ResidualExample.wires true) (fun x : nat => x) ResidualExample.eta
+Closed under the global context
+
+ResidualExample.ordinary_rewrite
+     : TermBridge.application ResidualExample.rank ResidualExample.rule (ResidualExample.after false)
+         (ResidualExample.after true)
+Closed under the global context
+
+ResidualExample.exact_charges
+     : Wiring.load (ResidualExample.before false) (ResidualExample.wires false) 3 = 2 /\
+       Wiring.load (ResidualExample.before false) (ResidualExample.wires false) 6 = 1 /\
+       Wiring.load (ResidualExample.before true) (ResidualExample.wires true) 5 = 2 /\
+       Wiring.load (ResidualExample.before true) (ResidualExample.wires true) 6 = 2
+Closed under the global context
+
+ResidualExample.exact_products
+     : Sharing.verts (ResidualExample.after false) = (3 :: 0 :: 6 :: nil)%list /\
+       Sharing.verts (ResidualExample.after true) = (0 :: 6 :: nil)%list /\
+       Sharing.args (ResidualExample.after false) 0 = (3 :: 3 :: nil)%list /\
+       Sharing.args (ResidualExample.after false) 3 = (6 :: nil)%list /\
+       Sharing.args (ResidualExample.after true) 0 = (6 :: 6 :: nil)%list /\
+       Sharing.roots (ResidualExample.after false) 0 = 1 /\
+       Sharing.roots (ResidualExample.after true) 0 = 1 /\
+       Sharing.roots (ResidualExample.after false) 3 = 1 /\
+       Sharing.roots (ResidualExample.after false) 6 = 2 /\
+       Sharing.roots (ResidualExample.after true) 6 = 1
+Closed under the global context
+
+ResidualExample.no_bijection
+     : forall mu : nat -> nat,
+       ~
+       Permutation.Permutation (List.map mu (RootMaps.support (ResidualExample.after false)))
+         (RootMaps.support (ResidualExample.after true))
+Closed under the global context
+
+ResidualExample.no_occurrence_bijection
+     : forall mu : nat * nat -> nat * nat,
+       ~
+       Permutation.Permutation
+         (List.map mu (ResidualExample.occurrences (ResidualExample.after false)))
+         (ResidualExample.occurrences (ResidualExample.after true))
+Closed under the global context
+
+ResidualExample.compatible_without_residual
+     : Pair87.operation (ResidualExample.side false) (ResidualExample.side true) ResidualExample.ctx
+         (ResidualExample.before false) (ResidualExample.before true) (ResidualExample.wires false)
+         (ResidualExample.wires true) ResidualExample.eta /\
+       ~
+       (exists mu : nat -> nat,
+          ExplicitMaps.fibre_map (ResidualExample.after false) (ResidualExample.after true) mu)
+Closed under the global context
+
+SharedMatch.patterns_good
+     : forall b : bool, Wiring.Good SharedMatch.arity (SharedMatch.pattern b)
+Closed under the global context
+
+SharedMatch.contexts_good
+     : forall b : bool, Wiring.Good SharedMatch.arity (SharedMatch.context b)
+Closed under the global context
+
+SharedMatch.total_good
+     : forall b : bool, Wiring.Good SharedMatch.arity (SharedMatch.total b)
+Closed under the global context
+
+SharedMatch.wires_increase
+     : forall (b : bool) (i j : nat), Wiring.reaches (SharedMatch.wires b) i j -> i < j
+Closed under the global context
+
+SharedMatch.valid
+     : forall b : bool, Wiring.valid (SharedMatch.total b) (SharedMatch.wires b)
+Closed under the global context
+
+SharedMatch.match_board
+     : forall b : bool,
+       Indexed.board_ok (SharedMatch.pattern b) (SharedMatch.context b) (SharedMatch.total b)
+         (SharedMatch.wires b)
+Closed under the global context
+
+SharedMatch.same_class
+     : Indexed.indexed (SharedMatch.named_product false) (SharedMatch.named_product true)
+Closed under the global context
+
+SharedMatch.original_pattern
+     : TermsForward.NamedTrees.encoded (SharedMatch.pattern false) (SharedMatch.original 0 1) 0
+Closed under the global context
+
+SharedMatch.shared_match
+     : Indexed.board_ok (SharedMatch.pattern true) (SharedMatch.context true) 
+         (SharedMatch.total true) (SharedMatch.wires true) /\
+       Sharing.equimorphic SharedMatch.D (SharedMatch.product true)
+Closed under the global context
+
+SharedMatch.two_nodes
+     : forall (L : Terms.TermDrag.W.Drag) (x y i : nat),
+       TermsForward.NamedTrees.encoded L (SharedMatch.original x y) i ->
+       exists u v : nat,
+         Sharing.live L u /\
+         Sharing.live L v /\ u <> v /\ Sharing.label L u = inl 1 /\ Sharing.label L v = inl 1
+Closed under the global context
+
+SharedMatch.only_g
+     : forall (L C G : Wiring.Drag) (w : Sharing.board) (h : nat -> nat),
+       Indexed.board_ok L C G w ->
+       Sharing.equimorphism SharedMatch.D (Sharing.output G w) h ->
+       forall i : nat, Sharing.live L i -> Sharing.label L i = inl 1 -> i = h 1
+Closed under the global context
+
+SharedMatch.no_original_match
+     : forall (L : Terms.TermDrag.W.Drag) (x y i : nat) (C G : Wiring.Drag) (w : Sharing.board),
+       TermsForward.NamedTrees.encoded L (SharedMatch.original x y) i ->
+       Indexed.board_ok L C G w -> ~ Sharing.equimorphic SharedMatch.D (Sharing.output G w)
+Closed under the global context
+
+SharedMatch.D_good
+     : Wiring.Good SharedMatch.arity SharedMatch.D
+Closed under the global context
+
+SharedMatch.original_instance_shares_D
+     : Indexed.indexed (SharedMatch.named_product false) SharedMatch.named_D
+Closed under the global context
+
+StructuralNotes.arity_bound
+     : forall (ar : nat -> nat) (S : list nat) (f : nat),
+       List.In f S -> ar f <= StructuralNotes.max_arity ar S
+Closed under the global context
+
+StructuralNotes.outdegree_bound
+     : forall (ar : nat -> nat) (S : list nat) (G : Wiring.Drag),
+       Wiring.Good ar G ->
+       StructuralNotes.over_symbols S G ->
+       forall x : nat, Sharing.live G x -> length (Sharing.args G x) <= StructuralNotes.max_arity ar S
+Closed under the global context
+
+StructuralNotes.missing_degree
+     : forall (ar : nat -> nat) (S : list nat),
+       exists n : nat,
+         forall G : Wiring.Drag,
+         Wiring.Good ar G ->
+         StructuralNotes.over_symbols S G ->
+         forall x : nat, Sharing.live G x -> length (Sharing.args G x) <> n
+Closed under the global context
+
+StructuralNotes.no_dangling
+     : forall (ar : nat -> nat) (G : Wiring.Drag) (w : Wiring.Board) (x i y : nat),
+       Wiring.Good ar G ->
+       Wiring.valid G w ->
+       Sharing.live (Sharing.output G w) x ->
+       List.nth_error (Sharing.args G x) i = Some y ->
+       List.nth_error (Sharing.args (Sharing.output G w) x) i = Some (Sharing.resolve G w y) /\
+       Sharing.live (Sharing.output G w) (Sharing.resolve G w y)
+Closed under the global context
+
+StructuralNotes.roots_only_lost
+     : forall (ar : nat -> nat) (G : Wiring.Drag) (w : Wiring.Board) (x : nat),
+       Wiring.Good ar G ->
+       Wiring.valid G w ->
+       Sharing.live (Sharing.output G w) x ->
+       Sharing.live G x /\ Sharing.roots (Sharing.output G w) x <= Sharing.roots G x
+Closed under the global context
+
+StructuralNotes.sum_as_product
+     : forall (ar : nat -> nat) (D E : Sharing.graph) (S : Wiring.Drag),
+       Wiring.Good ar S -> Sums.union D E S <-> Product.product ar D E Product.idle_board S
+Closed under the global context
+
+DecideIndexed.indexedb
+     : Indexed.named -> Indexed.named -> bool
+Closed under the global context
+
+@NormalDecision.decide_at
+     : forall ar : nat -> nat,
+       NormalDecision.algorithm ar ->
+       forall (D E : Indexed.named) (f : nat -> nat),
+       ExplicitMaps.fibre_map (Indexed.graph_of D) (Indexed.graph_of E) f ->
+       Wiring.Good ar (Indexed.graph_of D) -> Wiring.Good ar (Indexed.graph_of E) -> bool
+Closed under the global context
+
+NormalDecision.congruence_dec
+     : forall (ar : nat -> nat) (B R : Submission.assertions),
+       Sig89.ranked ar B ->
+       Sig89.ranked ar R ->
+       Sig89.fixed_confluence ar (Submission.instances R) ->
+       RankedSubmission.ranked_test ar B R ->
+       RankedSubmission.ranked_sound ar B R ->
+       forall nf : NormalDecision.algorithm ar,
+       NormalDecision.computes_classes R nf ->
+       forall (D E : Indexed.named) (eta : nat -> nat)
+         (F : ExplicitMaps.fibre_map (Indexed.graph_of D) (Indexed.graph_of E) eta),
+       Wiring.Good ar (Indexed.graph_of D) ->
+       Wiring.Good ar (Indexed.graph_of E) ->
+       {RankedSubmission.ranked_generated ar B D (ExplicitMaps.carry D E F) eta} +
+       {~ RankedSubmission.ranked_generated ar B D (ExplicitMaps.carry D E F) eta}
+Closed under the global context
+
+AnyRootMap.assignments
+     : list nat -> list nat -> list (nat -> nat)
+Closed under the global context
+
+AnyRootMap.valid_map
+     : forall (D E : Indexed.named) (f : nat -> nat),
+       {ExplicitMaps.fibre_map (Indexed.graph_of D) (Indexed.graph_of E) f} +
+       {~ ExplicitMaps.fibre_map (Indexed.graph_of D) (Indexed.graph_of E) f}
+Closed under the global context
+
+@AnyRootMap.try_map
+     : forall ar : nat -> nat,
+       NormalDecision.algorithm ar ->
+       forall D E : Indexed.named,
+       Wiring.Good ar (Indexed.graph_of D) ->
+       Wiring.Good ar (Indexed.graph_of E) -> (nat -> nat) -> bool
+Closed under the global context
+
+@AnyRootMap.some_map
+     : forall ar : nat -> nat,
+       NormalDecision.algorithm ar ->
+       forall D E : Indexed.named,
+       Wiring.Good ar (Indexed.graph_of D) -> Wiring.Good ar (Indexed.graph_of E) -> bool
+Closed under the global context

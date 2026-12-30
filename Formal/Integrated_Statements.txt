@@ -1,0 +1,2741 @@
+ColArithmetic.split_square
+     : forall n : nat, PeanoNat.Nat.div (n * n) 4 = PeanoNat.Nat.div n 2 * (n - PeanoNat.Nat.div n 2)
+Closed under the global context
+
+ColArithmetic.maximized
+     : forall N d : nat,
+       0 < N ->
+       exists k o : nat,
+         (0 < d \/ k = 0) /\ N = S k + o /\ ColArithmetic.extra N d = o * ColBounds.geometric d k
+Closed under the global context
+
+@ColBounds.sum_bound
+     : forall (X : Type) (l : list X) (f : X -> nat) (n : nat),
+       (forall x : X, List.In x l -> f x <= n) -> ColPaths.total l f <= length l * n
+Closed under the global context
+
+ColBounds.tree_bound
+     : forall (G : Sharing.graph) (d : nat),
+       Sharing.graph_ok G ->
+       (forall x : nat, Sharing.live G x -> length (Sharing.args G x) <= d) ->
+       forall n x : nat, Sharing.live G x -> ColPaths.descendants G n x <= ColBounds.geometric d n
+Closed under the global context
+
+ColBounds.total_active
+     : forall (Q : Wiring.Drag) (c : nat -> nat) (n : nat) (xs : list nat),
+       ColPaths.total xs (ColPaths.spare Q c n) =
+       ColPaths.total (List.filter (ColBounds.active Q c) xs) (ColPaths.spare Q c n)
+Closed under the global context
+
+@ColBounds.fewer_classes
+     : forall (ar : nat -> nat) (Q : Sharing.graph) (E : list (nat * nat)) (c : nat -> nat),
+       Category.object ar Q ->
+       ColBase.classes ar Q E c ->
+       length (Sharing.verts (ColBase.Tgraph Q c)) + ColBounds.count Q c <= length (Sharing.verts Q)
+Closed under the global context
+
+@ColBounds.economical_depth
+     : forall (ar : nat -> nat) (Q : Sharing.graph) (E : list (nat * nat)) (c : nat -> nat) (n : nat),
+       Category.object ar Q ->
+       ColBase.classes ar Q E c ->
+       ColBase.stop Q c n ->
+       List.incl (ColPaths.places Q c n)
+         (ColPaths.places Q c (length (Sharing.verts (ColBase.Tgraph Q c)) - 1))
+Closed under the global context
+
+@ColBounds.expansion_bound
+     : forall (ar : nat -> nat) (Q : Sharing.graph) (E : list (nat * nat)) (c : nat -> nat) (n : nat),
+       Category.object ar Q ->
+       ColBase.classes ar Q E c ->
+       ColBase.stop Q c n ->
+       forall d : nat,
+       (forall x : nat, Sharing.live Q x -> length (Sharing.args Q x) <= d) ->
+       length (ColPaths.places Q c n) <=
+       length (Sharing.verts Q) +
+       ColBounds.count Q c * ColBounds.geometric d (length (Sharing.verts Q) - ColBounds.count Q c - 1)
+Closed under the global context
+
+ColBounds.geom_unary
+     : forall k : nat, ColBounds.geometric 1 k = k
+Closed under the global context
+
+ColBounds.unary_max
+     : forall N o : nat,
+       o * ColBounds.geometric 1 (N - o - 1) <= PeanoNat.Nat.div ((N - 1) * (N - 1)) 4
+Closed under the global context
+
+ColBounds.geom_growth
+     : forall d : nat,
+       2 <= d -> forall k a : nat, S a * ColBounds.geometric d k <= ColBounds.geometric d (a + k)
+Closed under the global context
+
+ColBounds.branching_max
+     : forall N o d : nat,
+       2 <= d -> o * ColBounds.geometric d (N - o - 1) <= ColBounds.geometric d (N - 2)
+Closed under the global context
+
+@ColBounds.nullary_size
+     : forall (ar : nat -> nat) (Q : Sharing.graph) (E : list (nat * nat)) (c : nat -> nat) (n : nat),
+       Category.object ar Q ->
+       ColBase.classes ar Q E c ->
+       ColBase.stop Q c n ->
+       (forall x : nat, Sharing.live Q x -> length (Sharing.args Q x) <= 0) ->
+       length (ColPaths.places Q c n) = length (Sharing.verts Q)
+Closed under the global context
+
+@ColBounds.unary_size
+     : forall (ar : nat -> nat) (Q : Sharing.graph) (E : list (nat * nat)) (c : nat -> nat) (n : nat),
+       Category.object ar Q ->
+       ColBase.classes ar Q E c ->
+       ColBase.stop Q c n ->
+       (forall x : nat, Sharing.live Q x -> length (Sharing.args Q x) <= 1) ->
+       length (ColPaths.places Q c n) <=
+       length (Sharing.verts Q) +
+       PeanoNat.Nat.div ((length (Sharing.verts Q) - 1) * (length (Sharing.verts Q) - 1)) 4
+Closed under the global context
+
+@ColBounds.branching_size
+     : forall (ar : nat -> nat) (Q : Sharing.graph) (E : list (nat * nat)) (c : nat -> nat) (n : nat),
+       Category.object ar Q ->
+       ColBase.classes ar Q E c ->
+       ColBase.stop Q c n ->
+       forall d : nat,
+       2 <= d ->
+       (forall x : nat, Sharing.live Q x -> length (Sharing.args Q x) <= d) ->
+       length (ColPaths.places Q c n) <=
+       length (Sharing.verts Q) + ColBounds.geometric d (length (Sharing.verts Q) - 2)
+Closed under the global context
+
+ColClose.read_closed
+     : forall (J : list nat) (A : nat -> Sharing.graph) (ds : ColBase.arrows)
+         (a : ColCloseDiagram.atom),
+       ColCloseDiagram.clash J A ds = false ->
+       ColCloseDiagram.read_fact (ColCloseDiagram.closed_v J A ds) (ColCloseDiagram.closed_p J A ds) a <->
+       ColCloseHorn.proves ColCloseDiagram.atom_eq (ColCloseDiagram.rigid_rules J A ds) a = true
+Closed under the global context
+
+ColClose.success_closed
+     : forall (J : list nat) (A : nat -> Sharing.graph) (ds : ColBase.arrows),
+       ColCloseDiagram.clash J A ds = false ->
+       ColBase.rigid_closed J A ds (ColCloseDiagram.closed_v J A ds) (ColCloseDiagram.closed_p J A ds)
+Closed under the global context
+
+ColClose.rigid_minimal
+     : forall (J : list nat) (A : nat -> Sharing.graph) (ds : ColBase.arrows)
+         (b : ColBase.dv -> ColBase.dv -> bool) (e : ColBase.dp -> ColBase.dp -> bool),
+       ColBase.rigid_closed J A ds b e ->
+       ColCloseDiagram.clash J A ds = false /\
+       (forall x y : ColBase.dv, ColCloseDiagram.closed_v J A ds x y = true -> b x y = true) /\
+       (forall p q : ColBase.dp, ColCloseDiagram.closed_p J A ds p q = true -> e p q = true)
+Closed under the global context
+
+ColClose.rigid_feasibility
+     : forall (J : list nat) (A : nat -> Sharing.graph) (ds : ColBase.arrows),
+       ColCloseDiagram.clash J A ds = false <->
+       (exists (b : ColBase.dv -> ColBase.dv -> bool) (e : ColBase.dp -> ColBase.dp -> bool),
+          ColBase.rigid_closed J A ds b e)
+Closed under the global context
+
+ColClose.vkernel_spec
+     : forall (f : CategoryPlusColimit.family) (u v : ColBase.dv),
+       ColClose.vkernel f u v = true <-> ColBase.vm f u = ColBase.vm f v
+Closed under the global context
+
+ColClose.pkernel_spec
+     : forall (f : CategoryPlusColimit.family) (p q : ColBase.dp),
+       ColClose.pkernel f p q = true <-> ColBase.pm f p = ColBase.pm f q
+Closed under the global context
+
+ColClose.kernel_rigid
+     : forall (J : list nat) (A : nat -> Sharing.graph) (ds : ColBase.arrows) (ar : nat -> nat),
+       ColBase.okds J A ds ->
+       forall (H : Sharing.graph) (f : CategoryPlusColimit.family),
+       CategoryPlusColimit.cone ar J A (ColBase.given ds) H f ->
+       ColBase.rigid_closed J A ds (ColClose.vkernel f) (ColClose.pkernel f)
+Closed under the global context
+
+ColClose.forced_closure
+     : forall (J : list nat) (A : nat -> Sharing.graph) (ds : ColBase.arrows) (ar : nat -> nat),
+       ColBase.okds J A ds ->
+       ColBase.forced ar J A ds (ColCloseDiagram.closed_v J A ds) (ColCloseDiagram.closed_p J A ds)
+Closed under the global context
+
+ColClose.rigid_obstruction
+     : forall (J : list nat) (A : nat -> Sharing.graph) (ds : ColBase.arrows) (ar : nat -> nat),
+       ColBase.okds J A ds ->
+       ColCloseDiagram.clash J A ds = true ->
+       ~
+       (exists (H : Sharing.graph) (f : CategoryPlusColimit.family),
+          CategoryPlusColimit.cone ar J A (ColBase.given ds) H f)
+Closed under the global context
+
+ColCloseDiagram.vlist_spec
+     : forall (J : list nat) (A : nat -> Sharing.graph) (u : ColBase.dv),
+       List.In u (ColCloseDiagram.vlist J A) <-> ColBase.vin J A u
+Closed under the global context
+
+ColCloseDiagram.plist_spec
+     : forall (J : list nat) (A : nat -> Sharing.graph) (p : ColBase.dp),
+       List.In p (ColCloseDiagram.plist J A) <-> ColBase.pinin J A p
+Closed under the global context
+
+ColCloseDiagram.along_spec
+     : forall (A : nat -> Sharing.graph) (i j : nat) (f : Category.cmap)
+         (P : ColCloseDiagram.atom -> Prop),
+       ColCloseHorn.models (ColCloseDiagram.along A (i, j, f)) P <->
+       (forall x : nat, Sharing.live (A i) x -> P (ColCloseDiagram.EV (i, x) (j, Category.cv f x))) /\
+       (forall p : Category.pin,
+        Category.valid (A i) p -> P (ColCloseDiagram.EP (i, p) (j, Category.ci f p)))
+Closed under the global context
+
+ColCloseDiagram.tails_spec
+     : (nat -> Sharing.graph) ->
+       forall (i x k j y l : nat) (P : ColCloseDiagram.atom -> Prop),
+       ~ P ColCloseDiagram.conflict ->
+       ColCloseHorn.models (ColCloseDiagram.tails (i, Category.Iedge x k) (j, Category.Iedge y l)) P <->
+       (P (ColCloseDiagram.EP (i, Category.Iedge x k) (j, Category.Iedge y l)) ->
+        k = l /\ P (ColCloseDiagram.EV (i, x) (j, y)))
+Closed under the global context
+
+ColCloseDiagram.operators_spec
+     : forall (A : nat -> Sharing.graph) (i x j y a b : nat) (P : ColCloseDiagram.atom -> Prop),
+       ~ P ColCloseDiagram.conflict ->
+       Sharing.label (A i) x = inl a ->
+       Sharing.label (A j) y = inl b ->
+       ColCloseHorn.models (ColCloseDiagram.operators A (i, x) (j, y)) P <->
+       (P (ColCloseDiagram.EV (i, x) (j, y)) ->
+        Sharing.label (A i) x = Sharing.label (A j) y /\
+        (forall k : nat,
+         k < length (Sharing.args (A i) x) ->
+         P (ColCloseDiagram.EP (i, Category.Iedge x k) (j, Category.Iedge y k))))
+Closed under the global context
+
+@ColCloseDiagram.eq_rules_iff
+     : forall (Y : Type) (all : list Y) (V : Y -> Prop),
+       (forall x : Y, List.In x all <-> V x) ->
+       forall (tag : Y -> Y -> ColCloseDiagram.atom) (P : ColCloseDiagram.atom -> Prop)
+         (b : Y -> Y -> bool),
+       (forall x y : Y, P (tag x y) <-> b x y = true) ->
+       ColCloseHorn.models (ColCloseRules.eq_rules all tag) P <-> ColBase.eqtable V b
+Closed under the global context
+
+ColCloseDiagram.incidence_characterization
+     : forall (J : list nat) (A : nat -> Sharing.graph) (b : ColBase.dv -> ColBase.dv -> bool)
+         (e : ColBase.dp -> ColBase.dp -> bool),
+       ColCloseHorn.models
+         (List.flat_map
+            (fun p : ColBase.dp =>
+             List.flat_map (ColCloseDiagram.incidence A p) (ColCloseDiagram.plist J A))
+            (ColCloseDiagram.plist J A)) (ColCloseDiagram.read_fact b e) <->
+       (forall p q : ColBase.dp,
+        ColBase.pinin J A p ->
+        ColBase.pinin J A q -> e p q = true -> b (ColBase.taghead A p) (ColBase.taghead A q) = true) /\
+       (forall i x k j y l : nat,
+        ColBase.pinin J A (i, Category.Iedge x k) ->
+        ColBase.pinin J A (j, Category.Iedge y l) ->
+        e (i, Category.Iedge x k) (j, Category.Iedge y l) = true -> k = l /\ b (i, x) (j, y) = true)
+Closed under the global context
+
+ColCloseDiagram.operator_characterization
+     : forall (J : list nat) (A : nat -> Sharing.graph) (b : ColBase.dv -> ColBase.dv -> bool)
+         (e : ColBase.dp -> ColBase.dp -> bool),
+       ColCloseHorn.models
+         (List.flat_map
+            (fun u : ColBase.dv =>
+             List.flat_map (ColCloseDiagram.operators A u) (ColCloseDiagram.vlist J A))
+            (ColCloseDiagram.vlist J A)) (ColCloseDiagram.read_fact b e) <->
+       (forall i x j y : nat,
+        List.In i J ->
+        List.In j J ->
+        Category.internal (A i) x ->
+        Category.internal (A j) y ->
+        b (i, x) (j, y) = true ->
+        Sharing.label (A i) x = Sharing.label (A j) y /\
+        (forall k : nat,
+         k < length (Sharing.args (A i) x) -> e (i, Category.Iedge x k) (j, Category.Iedge y k) = true))
+Closed under the global context
+
+ColCloseDiagram.rigid_rules_spec
+     : forall (J : list nat) (A : nat -> Sharing.graph) (ds : ColBase.arrows)
+         (b : ColBase.dv -> ColBase.dv -> bool) (e : ColBase.dp -> ColBase.dp -> bool),
+       ColCloseHorn.models (ColCloseDiagram.rigid_rules J A ds) (ColCloseDiagram.read_fact b e) <->
+       ColBase.rigid_closed J A ds b e
+Closed under the global context
+
+@ColCloseHorn.has_fact_spec
+     : forall (X : Type) (eqX : forall x y : X, {x = y} + {x <> y}) (xs : list X) (x : X),
+       ColCloseHorn.has_fact eqX xs x = true <-> List.In x xs
+Closed under the global context
+
+@ColCloseHorn.ready_spec
+     : forall (X : Type) (eqX : forall x y : X, {x = y} + {x <> y}) (xs : list X)
+         (c : ColCloseHorn.clause),
+       ColCloseHorn.ready eqX xs c = true <->
+       ~ List.In (snd c) xs /\ (forall a : X, List.In a (fst c) -> List.In a xs)
+Closed under the global context
+
+@ColCloseHorn.decreasing
+     : forall (X : Type) (eqX : forall x y : X, {x = y} + {x <> y}) (c : ColCloseHorn.clause)
+         (xs : list X) (rs : list ColCloseHorn.clause),
+       length (List.filter (ColCloseHorn.missing eqX (snd c :: xs)) rs) <=
+       length (List.filter (ColCloseHorn.missing eqX xs) rs)
+Closed under the global context
+
+@ColCloseHorn.strict_debt
+     : forall (X : Type) (eqX : forall x y : X, {x = y} + {x <> y}) (rules : list ColCloseHorn.clause)
+         (xs : list X) (c : ColCloseHorn.clause),
+       List.In c rules ->
+       ColCloseHorn.ready eqX xs c = true ->
+       ColCloseHorn.debt eqX rules (snd c :: xs) < ColCloseHorn.debt eqX rules xs
+Closed under the global context
+
+@ColCloseHorn.no_ready
+     : forall (X : Type) (eqX : forall x y : X, {x = y} + {x <> y}) (rules : list ColCloseHorn.clause)
+         (xs : list X),
+       List.find (ColCloseHorn.ready eqX xs) rules = None ->
+       ColCloseHorn.models rules (fun a : X => List.In a xs)
+Closed under the global context
+
+@ColCloseHorn.enough
+     : forall (X : Type) (eqX : forall x y : X, {x = y} + {x <> y}) (rules : list ColCloseHorn.clause)
+         (fuel : nat) (xs : list X),
+       ColCloseHorn.debt eqX rules xs <= fuel ->
+       ColCloseHorn.models rules (fun a : X => List.In a (ColCloseHorn.run eqX rules fuel xs))
+Closed under the global context
+
+@ColCloseHorn.closure_model
+     : forall (X : Type) (eqX : forall x y : X, {x = y} + {x <> y}) (rules : list ColCloseHorn.clause),
+       ColCloseHorn.models rules (fun a : X => ColCloseHorn.proves eqX rules a = true)
+Closed under the global context
+
+@ColCloseHorn.invariant
+     : forall (X : Type) (eqX : forall x y : X, {x = y} + {x <> y}) (rules : list ColCloseHorn.clause)
+         (P : X -> Prop),
+       ColCloseHorn.models rules P ->
+       forall (fuel : nat) (xs : list X),
+       (forall a : X, List.In a xs -> P a) ->
+       forall a : X, List.In a (ColCloseHorn.run eqX rules fuel xs) -> P a
+Closed under the global context
+
+@ColCloseHorn.closure_least
+     : forall (X : Type) (eqX : forall x y : X, {x = y} + {x <> y}) (rules : list ColCloseHorn.clause)
+         (P : X -> Prop),
+       ColCloseHorn.models rules P -> forall a : X, ColCloseHorn.proves eqX rules a = true -> P a
+Closed under the global context
+
+@ColCloseRules.models_app
+     : forall (X : Type) (xs ys : list ColCloseHorn.clause) (P : X -> Prop),
+       ColCloseHorn.models (xs ++ ys) P <-> ColCloseHorn.models xs P /\ ColCloseHorn.models ys P
+Closed under the global context
+
+@ColCloseRules.models_empty
+     : forall (X : Type) (P : X -> Prop), ColCloseHorn.models nil P
+Closed under the global context
+
+@ColCloseRules.models_flat
+     : forall (X Y : Type) (l : list Y) (f : Y -> list ColCloseHorn.clause) (P : X -> Prop),
+       ColCloseHorn.models (List.flat_map f l) P <->
+       (forall y : Y, List.In y l -> ColCloseHorn.models (f y) P)
+Closed under the global context
+
+@ColCloseRules.models_assert
+     : forall (X : Type) (a : X) (P : X -> Prop),
+       ColCloseHorn.models (ColCloseRules.assert_fact a) P <-> P a
+Closed under the global context
+
+@ColCloseRules.models_implies
+     : forall (X : Type) (a b : X) (P : X -> Prop),
+       ColCloseHorn.models (ColCloseRules.implies a b) P <-> (P a -> P b)
+Closed under the global context
+
+@ColCloseRules.models_combine
+     : forall (X : Type) (a b c : X) (P : X -> Prop),
+       ColCloseHorn.models (ColCloseRules.combine a b c) P <-> (P a -> P b -> P c)
+Closed under the global context
+
+@ColCloseRules.eq_rules_spec
+     : forall (X Y : Type) (all : list Y) (tag : Y -> Y -> X) (P : X -> Prop),
+       ColCloseHorn.models (ColCloseRules.eq_rules all tag) P <->
+       (forall x : Y, List.In x all -> P (tag x x)) /\
+       (forall x y : Y, List.In x all -> List.In y all -> P (tag x y) -> P (tag y x)) /\
+       (forall x y z : Y,
+        List.In x all -> List.In y all -> List.In z all -> P (tag x y) -> P (tag y z) -> P (tag x z))
+Closed under the global context
+
+@ColCloseRules.eq_kernel
+     : forall (X Y : Type) (all : list Y) (tag : Y -> Y -> X) (Z : Type) (P : X -> Prop) (f : Y -> Z),
+       (forall x y : Y, P (tag x y) <-> f x = f y) ->
+       ColCloseHorn.models (ColCloseRules.eq_rules all tag) P
+Closed under the global context
+
+@ColConclusions.forget_unique
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph) (ds : ColBase.arrows),
+       (exists (H : Sharing.graph) (f : CategoryPlusColimit.family),
+          CategoryPlusColimit.colim ar J A (ColBase.given ds) H f) ->
+       exists (H : Sharing.graph) (f : CategoryPlusColimit.family),
+         CategoryPlusColimit.weak ar J A (ColBase.given ds) H f
+Closed under the global context
+
+@ColConclusions.forget_weak
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph) (ds : ColBase.arrows),
+       (exists (H : Sharing.graph) (f : CategoryPlusColimit.family),
+          CategoryPlusColimit.weak ar J A (ColBase.given ds) H f) ->
+       exists (H : Sharing.graph) (f : CategoryPlusColimit.family),
+         CategoryPlusColimit.cone ar J A (ColBase.given ds) H f
+Closed under the global context
+
+@ColConclusions.decision_exact
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph) (ds : ColBase.arrows)
+         (O : ColBase.okobjs ar J A) (W : ColBase.okds J A ds),
+       (ColConclusions.answer O W = ColConclusions.NonePossible <->
+        ~
+        (exists (H : Sharing.graph) (f : CategoryPlusColimit.family),
+           CategoryPlusColimit.cone ar J A (ColBase.given ds) H f)) /\
+       (ColConclusions.answer O W = ColConclusions.ConeAlone <->
+        (exists (H : Sharing.graph) (f : CategoryPlusColimit.family),
+           CategoryPlusColimit.cone ar J A (ColBase.given ds) H f) /\
+        ~
+        (exists (H : Sharing.graph) (f : CategoryPlusColimit.family),
+           CategoryPlusColimit.weak ar J A (ColBase.given ds) H f)) /\
+       (ColConclusions.answer O W = ColConclusions.HasColimit <->
+        (exists (H : Sharing.graph) (f : CategoryPlusColimit.family),
+           CategoryPlusColimit.colim ar J A (ColBase.given ds) H f)) /\
+       ((exists (H : Sharing.graph) (f : CategoryPlusColimit.family),
+           CategoryPlusColimit.weak ar J A (ColBase.given ds) H f) <->
+        (exists (H : Sharing.graph) (f : CategoryPlusColimit.family),
+           CategoryPlusColimit.colim ar J A (ColBase.given ds) H f))
+Closed under the global context
+
+@ColConclusions.construction_size
+     : forall (Q : Sharing.graph) (c : nat -> nat) (n : nat),
+       length (Sharing.verts ColExpand.expansion) = ColConclusions.cardinality
+Closed under the global context
+
+@ColConclusions.size_optimal
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph) (ds : ColBase.arrows)
+         (b : ColBase.dv -> ColBase.dv -> bool) (e : ColBase.dp -> ColBase.dp -> bool)
+         (Q : Sharing.graph) (g : CategoryPlusColimit.family) (c : nat -> nat) 
+         (n : nat),
+       ColBase.okobjs ar J A ->
+       ColBase.rigid_closed J A ds b e ->
+       ColBase.forced ar J A ds b e ->
+       ColBase.quotient ar J A b e Q g ->
+       ColBase.classes ar Q (ColFactor.requirements J A g) c ->
+       ColBase.stop Q c n ->
+       forall (H : Sharing.graph) (f : CategoryPlusColimit.family),
+       CategoryPlusColimit.weak ar J A (ColBase.given ds) H f ->
+       ColConclusions.cardinality <= length (Sharing.verts H) /\
+       (CategoryPlusColimit.colim ar J A (ColBase.given ds) H f <->
+        length (Sharing.verts H) = ColConclusions.cardinality /\
+        length (Matching.rts H) = length (Matching.rts ColExpand.expansion))
+Closed under the global context
+
+ColExamples.loose_good
+     : forall (n : nat) (t : nat -> nat + nat),
+       (forall x a : nat, t x = inl a -> a <> 0) ->
+       Category.object ColExamples.unary (ColExamples.loose n t)
+Closed under the global context
+
+ColExamples.source_good
+     : Category.object ColExamples.unary ColExamples.source
+Closed under the global context
+
+ColExamples.first_good
+     : Category.object ColExamples.unary ColExamples.first
+Closed under the global context
+
+ColExamples.second_good
+     : Category.object ColExamples.unary ColExamples.second
+Closed under the global context
+
+ColExamples.variables_good
+     : Category.object ColExamples.unary ColExamples.distinct_variables
+Closed under the global context
+
+ColExamples.twins_good
+     : Category.object ColExamples.unary ColExamples.twins
+Closed under the global context
+
+ColExamples.constants_good
+     : Category.object ColExamples.unary ColExamples.distinct_constants
+Closed under the global context
+
+ColExamples.circle_good
+     : Category.object ColExamples.unary ColExamples.circle
+Closed under the global context
+
+ColExamples.branch_good
+     : Category.object ColExamples.unary ColExamples.branch
+Closed under the global context
+
+ColExamples.span_good
+     : forall S L R : Sharing.graph,
+       Category.object ColExamples.unary S ->
+       Category.object ColExamples.unary L ->
+       Category.object ColExamples.unary R ->
+       ColBase.okobjs ColExamples.unary ColExamples.indices (ColExamples.span S L R)
+Closed under the global context
+
+ColExamples.legs_good
+     : forall S L R : Sharing.graph,
+       Category.arrow S L Category.unitmap ->
+       Category.arrow S R Category.unitmap ->
+       ColBase.okds ColExamples.indices (ColExamples.span S L R) ColExamples.legs
+Closed under the global context
+
+ColExamples.points_into
+     : forall (n : nat) (G : Sharing.graph),
+       Category.object ColExamples.unary G ->
+       (forall x : nat, x < n -> Sharing.live G x /\ 0 < Sharing.roots G x) ->
+       Category.arrow (ColExamples.loose n (fun x : nat => inr x)) G Category.unitmap
+Closed under the global context
+
+ColExamples.one_target
+     : forall G : Sharing.graph,
+       Category.object ColExamples.unary G ->
+       Sharing.live G 0 ->
+       0 < Sharing.roots G 0 -> Category.arrow ColExamples.source G Category.unitmap
+Closed under the global context
+
+ColExamples.loose_targets
+     : forall (n : nat) (t : nat -> nat + nat),
+       Category.object ColExamples.unary (ColExamples.loose n t) ->
+       Category.arrow (ColExamples.loose n (fun x : nat => inr x)) (ColExamples.loose n t)
+         Category.unitmap
+Closed under the global context
+
+ColExamples.rigid_objects
+     : ColBase.okobjs ColExamples.unary ColExamples.indices ColExamples.rigid_conflict
+Closed under the global context
+
+ColExamples.rigid_maps
+     : ColBase.okds ColExamples.indices ColExamples.rigid_conflict ColExamples.legs
+Closed under the global context
+
+ColExamples.value_objects
+     : ColBase.okobjs ColExamples.unary ColExamples.indices ColExamples.value_conflict
+Closed under the global context
+
+ColExamples.value_maps
+     : ColBase.okds ColExamples.indices ColExamples.value_conflict ColExamples.legs
+Closed under the global context
+
+ColExamples.cyclic_objects
+     : ColBase.okobjs ColExamples.unary ColExamples.indices ColExamples.cyclic_span
+Closed under the global context
+
+ColExamples.cyclic_maps
+     : ColBase.okds ColExamples.indices ColExamples.cyclic_span ColExamples.legs
+Closed under the global context
+
+ColExamples.finite_objects
+     : ColBase.okobjs ColExamples.unary ColExamples.indices ColExamples.finite_span
+Closed under the global context
+
+ColExamples.finite_maps
+     : ColBase.okds ColExamples.indices ColExamples.finite_span ColExamples.legs
+Closed under the global context
+
+ColExpand.assemble
+     : forall (G H : Sharing.graph) (m : Category.cmap),
+       Sharing.graph_ok G ->
+       (forall x : nat, Sharing.live G x -> Sharing.live H (Category.cv m x)) ->
+       (forall x : nat,
+        Category.internal G x ->
+        Sharing.label H (Category.cv m x) = Sharing.label G x /\
+        Sharing.args H (Category.cv m x) = List.map (Category.cv m) (Sharing.args G x)) ->
+       (forall x i : nat,
+        Category.valid G (Category.Iedge x i) ->
+        Category.ci m (Category.Iedge x i) = Category.Iedge (Category.cv m x) i) ->
+       (forall x i : nat,
+        Category.valid G (Category.Iroot x i) ->
+        Category.valid H (Category.ci m (Category.Iroot x i)) /\
+        Category.head H (Category.ci m (Category.Iroot x i)) = Category.cv m x) -> 
+       ColBase.rigid G H m
+Closed under the global context
+
+@ColExpand.in_P
+     : forall (Q : Sharing.graph) (c : nat -> nat) (xs : list ColAddr.addr) (z : nat),
+       Sharing.live ColExpand.expansion z <-> z < length xs
+Closed under the global context
+
+@ColExpand.encode
+     : forall (Q : Sharing.graph) (c : nat -> nat) (xs : list ColAddr.addr),
+       ColExpand.names_exact Q c xs ->
+       forall a : ColAddr.addr,
+       ColAddr.node Q c a ->
+       Sharing.live ColExpand.expansion (ColExpand.enc a) /\ ColExpand.dec (ColExpand.enc a) = a
+Closed under the global context
+
+@ColExpand.decode
+     : forall (Q : Sharing.graph) (c : nat -> nat) (xs : list ColAddr.addr),
+       List.NoDup xs ->
+       ColExpand.names_exact Q c xs ->
+       forall z : nat,
+       Sharing.live ColExpand.expansion z ->
+       ColAddr.node Q c (ColExpand.dec z) /\ ColExpand.enc (ColExpand.dec z) = z
+Closed under the global context
+
+@ColExpand.orig
+     : forall (Q : Sharing.graph) (c : nat -> nat) (xs : list ColAddr.addr),
+       ColExpand.names_exact Q c xs ->
+       forall x : nat,
+       Sharing.live Q x ->
+       Sharing.live ColExpand.expansion (ColExpand.entry x) /\
+       ColExpand.dec (ColExpand.entry x) = ColKids.old x
+Closed under the global context
+
+@ColExpand.unpack
+     : forall (Q : Sharing.graph) (c : nat -> nat) (xs : list ColAddr.addr),
+       List.NoDup xs ->
+       ColExpand.names_exact Q c xs ->
+       forall z : nat,
+       Sharing.live ColExpand.expansion z ->
+       exists a : ColAddr.addr, ColAddr.node Q c a /\ z = ColExpand.enc a
+Closed under the global context
+
+@ColExpand.map_read
+     : forall (ar : nat -> nat) (Q : Sharing.graph) (c : nat -> nat),
+       Category.object ar Q ->
+       forall xs : list ColAddr.addr,
+       ColExpand.names_exact Q c xs ->
+       forall (f : ColAddr.addr -> nat) (a : ColAddr.addr),
+       ColAddr.node Q c a ->
+       List.map (fun z : nat => f (ColExpand.dec z)) (List.map ColExpand.enc (ColKids.kids Q c a)) =
+       List.map f (ColKids.kids Q c a)
+Closed under the global context
+
+@ColExpand.paint
+     : forall (ar : nat -> nat) (Q : Sharing.graph) (E : list (nat * nat)) (c : nat -> nat),
+       Category.object ar Q ->
+       ColBase.classes ar Q E c ->
+       forall xs : list ColAddr.addr,
+       List.NoDup xs ->
+       ColExpand.names_exact Q c xs -> ColModel.painted Q c ColExpand.expansion ColExpand.tint
+Closed under the global context
+
+@ColExpand.exp_ok
+     : forall (ar : nat -> nat) (Q : Sharing.graph) (E : list (nat * nat)) (c : nat -> nat),
+       Category.object ar Q ->
+       ColBase.classes ar Q E c ->
+       forall xs : list ColAddr.addr,
+       List.NoDup xs -> ColExpand.names_exact Q c xs -> Sharing.graph_ok ColExpand.expansion
+Closed under the global context
+
+@ColExpand.ins_rigid
+     : forall (ar : nat -> nat) (Q : Sharing.graph) (E : list (nat * nat)) (c : nat -> nat),
+       Category.object ar Q ->
+       ColBase.classes ar Q E c ->
+       forall xs : list ColAddr.addr,
+       ColExpand.names_exact Q c xs -> ColBase.rigid Q ColExpand.expansion ColExpand.insert
+Closed under the global context
+
+@ColExpand.root_origin
+     : forall (Q : Sharing.graph) (c : nat -> nat) (xs : list ColAddr.addr),
+       List.NoDup xs ->
+       ColExpand.names_exact Q c xs ->
+       forall z k : nat,
+       Category.valid ColExpand.expansion (Category.Iroot z k) ->
+       exists x : nat, Category.valid Q (Category.Iroot x k) /\ ColExpand.entry x = z
+Closed under the global context
+
+@ColExpand.into_child
+     : forall (Q : Sharing.graph) (c : nat -> nat) (xs : list ColAddr.addr),
+       ColExpand.names_exact Q c xs ->
+       forall (x : nat) (p : list nat) (i : nat),
+       ColAddr.node Q c (x, p) ->
+       ColAddr.opened Q (x, p) ->
+       i < length (Sharing.args Q (ColAddr.cls Q c (x, p))) ->
+       List.In (ColExpand.enc (x, (i :: p)%list))
+         (Sharing.args ColExpand.expansion (ColExpand.enc (x, p)))
+Closed under the global context
+
+@ColExpand.exp_object
+     : forall (ar : nat -> nat) (Q : Sharing.graph) (E : list (nat * nat)) (c : nat -> nat),
+       Category.object ar Q ->
+       ColBase.classes ar Q E c ->
+       forall xs : list ColAddr.addr,
+       List.NoDup xs -> ColExpand.names_exact Q c xs -> Category.object ar ColExpand.expansion
+Closed under the global context
+
+@ColExpand.exp_respects
+     : forall (ar : nat -> nat) (Q : Sharing.graph) (E : list (nat * nat)) (c : nat -> nat),
+       Category.object ar Q ->
+       ColBase.classes ar Q E c ->
+       forall xs : list ColAddr.addr,
+       List.NoDup xs ->
+       ColExpand.names_exact Q c xs ->
+       ColBase.equations Q E -> ColBase.respects E ColExpand.expansion ColExpand.insert
+Closed under the global context
+
+ColFactor.in_tag
+     : forall (X : Type) (J : list nat) (U : nat -> list X) (i : nat) (x : X),
+       List.In (i, x) (ColFactor.tagged J U) <-> List.In i J /\ List.In x (U i)
+Closed under the global context
+
+ColFactor.vspec
+     : forall (J : list nat) (A : nat -> Wiring.Drag) (p : nat * nat),
+       List.In p (ColFactor.tagsV J A) <-> ColBase.vin J A p
+Closed under the global context
+
+ColFactor.pspec
+     : forall (J : list nat) (A : nat -> Wiring.Drag) (p : nat * Category.pin),
+       List.In p (ColFactor.tagsP J A) <-> ColBase.pinin J A p
+Closed under the global context
+
+ColFactor.spr_spec
+     : forall (G : Sharing.graph) (x y : nat),
+       List.In (x, y) (ColFactor.sprpairs G) <->
+       Sharing.live G x /\
+       Sharing.live G y /\ (exists a : nat, Sharing.label G x = inr a /\ Sharing.label G y = inr a)
+Closed under the global context
+
+ColFactor.req_spec
+     : forall (J : list nat) (A : nat -> Sharing.graph) (g : CategoryPlusColimit.family) (x y : nat),
+       List.In (x, y) (ColFactor.requirements J A g) <->
+       (exists i u v a : nat,
+          List.In i J /\
+          Sharing.live (A i) u /\
+          Sharing.live (A i) v /\
+          Sharing.label (A i) u = inr a /\
+          Sharing.label (A i) v = inr a /\ Category.cv (g i) u = x /\ Category.cv (g i) v = y)
+Closed under the global context
+
+ColFactor.pull_at
+     : forall (X Y : Type) (xs : list X) (dec : forall a b : Y, {a = b} + {a <> b}) 
+         (m : X -> Y) (d x : X),
+       List.In x xs ->
+       List.In (ColFactor.pull xs dec m d (m x)) xs /\ m (ColFactor.pull xs dec m d (m x)) = m x
+Closed under the global context
+
+@ColFactor.req_live
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph)
+         (b : ColBase.dv -> ColBase.dv -> bool) (e : ColBase.dp -> ColBase.dp -> bool)
+         (Q : Sharing.graph) (g : CategoryPlusColimit.family),
+       ColBase.quotient ar J A b e Q g -> ColBase.equations Q (ColFactor.requirements J A g)
+Closed under the global context
+
+@ColFactor.allpins
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph)
+         (b : ColBase.dv -> ColBase.dv -> bool) (e : ColBase.dp -> ColBase.dp -> bool)
+         (Q : Sharing.graph) (g : CategoryPlusColimit.family),
+       ColBase.quotient ar J A b e Q g ->
+       forall j : Category.pin,
+       Category.valid Q j -> exists p : ColBase.dp, ColBase.pinin J A p /\ ColBase.pm g p = j
+Closed under the global context
+
+@ColFactor.givecone
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph) (ds : ColBase.arrows)
+         (b : ColBase.dv -> ColBase.dv -> bool) (e : ColBase.dp -> ColBase.dp -> bool)
+         (Q : Sharing.graph) (g : CategoryPlusColimit.family),
+       ColBase.rigid_closed J A ds b e ->
+       ColBase.quotient ar J A b e Q g ->
+       forall (P : Sharing.graph) (m : Category.cmap),
+       Category.object ar P ->
+       Category.arrow Q P m ->
+       ColBase.respects (ColFactor.requirements J A g) P m ->
+       CategoryPlusColimit.cone ar J A (ColBase.given ds) P (ColFactor.coneof m)
+Closed under the global context
+
+@ColFactor.through_v
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph) (ds : ColBase.arrows)
+         (b : ColBase.dv -> ColBase.dv -> bool) (e : ColBase.dp -> ColBase.dp -> bool)
+         (Q : Sharing.graph) (g : CategoryPlusColimit.family),
+       ColBase.forced ar J A ds b e ->
+       ColBase.quotient ar J A b e Q g ->
+       forall (H : Sharing.graph) (f : CategoryPlusColimit.family),
+       CategoryPlusColimit.cone ar J A (ColBase.given ds) H f ->
+       forall u : ColBase.dv,
+       ColBase.vin J A u -> Category.cv ColFactor.fact (ColBase.vm g u) = ColBase.vm f u
+Closed under the global context
+
+@ColFactor.through_p
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph) (ds : ColBase.arrows)
+         (b : ColBase.dv -> ColBase.dv -> bool) (e : ColBase.dp -> ColBase.dp -> bool)
+         (Q : Sharing.graph) (g : CategoryPlusColimit.family),
+       ColBase.forced ar J A ds b e ->
+       ColBase.quotient ar J A b e Q g ->
+       forall (H : Sharing.graph) (f : CategoryPlusColimit.family),
+       CategoryPlusColimit.cone ar J A (ColBase.given ds) H f ->
+       forall u : ColBase.dp,
+       ColBase.pinin J A u -> Category.ci ColFactor.fact (ColBase.pm g u) = ColBase.pm f u
+Closed under the global context
+
+@ColFactor.through_x
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph) (ds : ColBase.arrows)
+         (b : ColBase.dv -> ColBase.dv -> bool) (e : ColBase.dp -> ColBase.dp -> bool)
+         (Q : Sharing.graph) (g : CategoryPlusColimit.family),
+       ColBase.forced ar J A ds b e ->
+       ColBase.quotient ar J A b e Q g ->
+       forall (H : Sharing.graph) (f : CategoryPlusColimit.family),
+       CategoryPlusColimit.cone ar J A (ColBase.given ds) H f ->
+       forall i x : nat,
+       List.In i J ->
+       Sharing.live (A i) x -> Category.cv ColFactor.fact (Category.cv (g i) x) = Category.cv (f i) x
+Closed under the global context
+
+@ColFactor.through_j
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph) (ds : ColBase.arrows)
+         (b : ColBase.dv -> ColBase.dv -> bool) (e : ColBase.dp -> ColBase.dp -> bool)
+         (Q : Sharing.graph) (g : CategoryPlusColimit.family),
+       ColBase.forced ar J A ds b e ->
+       ColBase.quotient ar J A b e Q g ->
+       forall (H : Sharing.graph) (f : CategoryPlusColimit.family),
+       CategoryPlusColimit.cone ar J A (ColBase.given ds) H f ->
+       forall (i : nat) (p : Category.pin),
+       List.In i J ->
+       Category.valid (A i) p -> Category.ci ColFactor.fact (Category.ci (g i) p) = Category.ci (f i) p
+Closed under the global context
+
+@ColFactor.fact_live
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph) (ds : ColBase.arrows)
+         (b : ColBase.dv -> ColBase.dv -> bool) (e : ColBase.dp -> ColBase.dp -> bool)
+         (Q : Sharing.graph) (g : CategoryPlusColimit.family),
+       ColBase.forced ar J A ds b e ->
+       ColBase.quotient ar J A b e Q g ->
+       forall (H : Sharing.graph) (f : CategoryPlusColimit.family),
+       CategoryPlusColimit.cone ar J A (ColBase.given ds) H f ->
+       forall x : nat, Sharing.live Q x -> Sharing.live H (Category.cv ColFactor.fact x)
+Closed under the global context
+
+@ColFactor.fact_arrow
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph) (ds : ColBase.arrows)
+         (b : ColBase.dv -> ColBase.dv -> bool) (e : ColBase.dp -> ColBase.dp -> bool)
+         (Q : Sharing.graph) (g : CategoryPlusColimit.family),
+       ColBase.okobjs ar J A ->
+       ColBase.forced ar J A ds b e ->
+       ColBase.quotient ar J A b e Q g ->
+       forall (H : Sharing.graph) (f : CategoryPlusColimit.family),
+       CategoryPlusColimit.cone ar J A (ColBase.given ds) H f -> Category.arrow Q H ColFactor.fact
+Closed under the global context
+
+@ColFactor.fact_respects
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph) (ds : ColBase.arrows)
+         (b : ColBase.dv -> ColBase.dv -> bool) (e : ColBase.dp -> ColBase.dp -> bool)
+         (Q : Sharing.graph) (g : CategoryPlusColimit.family),
+       ColBase.forced ar J A ds b e ->
+       ColBase.quotient ar J A b e Q g ->
+       forall (H : Sharing.graph) (f : CategoryPlusColimit.family),
+       CategoryPlusColimit.cone ar J A (ColBase.given ds) H f ->
+       ColBase.respects (ColFactor.requirements J A g) H ColFactor.fact
+Closed under the global context
+
+@ColFactor.fact_same
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph) (ds : ColBase.arrows)
+         (b : ColBase.dv -> ColBase.dv -> bool) (e : ColBase.dp -> ColBase.dp -> bool)
+         (Q : Sharing.graph) (g : CategoryPlusColimit.family),
+       ColBase.forced ar J A ds b e ->
+       ColBase.quotient ar J A b e Q g ->
+       forall (H : Sharing.graph) (f : CategoryPlusColimit.family),
+       CategoryPlusColimit.cone ar J A (ColBase.given ds) H f ->
+       forall i : nat, List.In i J -> Category.same (A i) (Category.comp ColFactor.fact (g i)) (f i)
+Closed under the global context
+
+ColKids.tablenat
+     : forall l : list nat, List.map (fun i : nat => List.nth i l 0) (List.seq 0 (length l)) = l
+Closed under the global context
+
+@ColKids.color_valid
+     : forall (ar : nat -> nat) (Q : Sharing.graph) (E : list (nat * nat)) (c : nat -> nat),
+       Category.object ar Q ->
+       ColBase.classes ar Q E c ->
+       forall a : ColAddr.addr,
+       ColAddr.node Q c a ->
+       Sharing.live Q (ColAddr.cls Q c a) /\ c (ColAddr.cls Q c a) = ColAddr.cls Q c a
+Closed under the global context
+
+@ColKids.kids_open
+     : forall (Q : Sharing.graph) (c : nat -> nat) (a : ColAddr.addr),
+       ColAddr.opened Q a -> ColKids.kids Q c a = ColKids.sons Q c a
+Closed under the global context
+
+@ColKids.has_son
+     : forall (Q : Sharing.graph) (c : nat -> nat) (x : nat) (p : list nat) (i : nat),
+       ColAddr.opened Q (x, p) ->
+       i < length (Sharing.args Q (ColAddr.cls Q c (x, p))) ->
+       List.In (x, (i :: p)%list) (ColKids.kids Q c (x, p))
+Closed under the global context
+
+@ColKids.kids_live
+     : forall (ar : nat -> nat) (Q : Sharing.graph) (c : nat -> nat),
+       Category.object ar Q ->
+       forall a : ColAddr.addr,
+       ColAddr.node Q c a ->
+       forall b : ColAddr.addr, List.In b (ColKids.kids Q c a) -> ColAddr.node Q c b
+Closed under the global context
+
+@ColKids.sons_color
+     : forall (Q : Sharing.graph) (c : nat -> nat) (a : ColAddr.addr),
+       List.map (ColAddr.cls Q c) (ColKids.sons Q c a) =
+       List.map c (Sharing.args Q (ColAddr.cls Q c a))
+Closed under the global context
+
+@ColKids.kids_color
+     : forall (ar : nat -> nat) (Q : Sharing.graph) (E : list (nat * nat)) (c : nat -> nat),
+       ColBase.classes ar Q E c ->
+       forall a : ColAddr.addr,
+       ColAddr.node Q c a ->
+       List.map (ColAddr.cls Q c) (ColKids.kids Q c a) =
+       List.map c (Sharing.args Q (ColAddr.cls Q c a))
+Closed under the global context
+
+ColLayer.is_marked_spec
+     : forall (xs : list nat) (x : nat), ColLayer.is_marked xs x = true <-> List.In x xs
+Closed under the global context
+
+ColLayer.previous_spec
+     : forall (G : Sharing.graph) (xs : list nat) (u : nat),
+       List.In u (ColLayer.previous (ColLayer.adjacency G) xs) <->
+       Sharing.live G u /\ (exists v : nat, List.In v (Sharing.args G u) /\ List.In v xs)
+Closed under the global context
+
+ColLayer.remove_first
+     : forall G : Sharing.graph,
+       Sharing.graph_ok G ->
+       forall u n z : nat,
+       PushoutPaths.walk G u n z ->
+       Sharing.live G u /\
+       (forall k : nat,
+        n = S k -> exists v : nat, List.In v (Sharing.args G u) /\ PushoutPaths.walk G v k z)
+Closed under the global context
+
+ColLayer.viable_spec
+     : forall G : Sharing.graph,
+       Sharing.graph_ok G ->
+       forall n u : nat,
+       List.In u (ColLayer.viable (ColLayer.adjacency G) n) <->
+       (exists z : nat, PushoutPaths.walk G u n z)
+Closed under the global context
+
+ColLayer.viable_size
+     : forall (G : Sharing.graph) (n : nat),
+       length (ColLayer.viable (ColLayer.adjacency G) n) <= length (Sharing.verts G)
+Closed under the global context
+
+ColLayer.fast_spec
+     : forall (ar : nat -> nat) (Q : Sharing.graph) (E : list (nat * nat)) (c : nat -> nat),
+       Category.object ar Q ->
+       ColBase.classes ar Q E c ->
+       forall n : nat,
+       ColLayer.layer_fast Q c n = true <->
+       (exists x a y : nat,
+          Sharing.live Q x /\
+          Sharing.label Q x = inr a /\ PushoutPaths.walk (ColBase.Tgraph Q c) (c x) n y)
+Closed under the global context
+
+ColLayer.layer_exact
+     : forall (ar : nat -> nat) (Q : Sharing.graph) (E : list (nat * nat)) (c : nat -> nat),
+       Category.object ar Q ->
+       ColBase.classes ar Q E c ->
+       forall n : nat, ColLayer.layer_fast Q c n = ColValues.layer_test Q c n
+Closed under the global context
+
+ColLayer.cycle_test_exact
+     : forall (ar : nat -> nat) (Q : Sharing.graph) (E : list (nat * nat)) (c : nat -> nat),
+       Category.object ar Q ->
+       ColBase.classes ar Q E c ->
+       ColLayer.cycle_test Q c = ColValues.layer_test Q c (length (Sharing.verts Q))
+Closed under the global context
+
+ColLift.matched_slot
+     : forall (F : nat -> nat -> Prop) (xs ys : list nat),
+       List.Forall2 F xs ys -> forall i : nat, i < length ys -> F (List.nth i xs 0) (List.nth i ys 0)
+Closed under the global context
+
+ColLift.nth_mapped
+     : forall (f : nat -> nat) (xs : list nat) (i : nat),
+       i < length xs -> List.nth i (List.map f xs) 0 = f (List.nth i xs 0)
+Closed under the global context
+
+@ColLift.lifted_slot
+     : forall (ar : nat -> nat) (Q : Sharing.graph) (E : list (nat * nat)) 
+         (c : nat -> nat) (H : Sharing.graph) (m : Category.cmap),
+       Category.object ar Q ->
+       ColBase.classes ar Q E c ->
+       Category.object ar H ->
+       Category.arrow Q H m ->
+       ColBase.respects E H m ->
+       forall t x i : nat,
+       Sharing.live Q t ->
+       Sharing.bisim H H x (Category.cv m t) ->
+       i < length (Sharing.args Q t) ->
+       Sharing.live Q (List.nth i (List.map c (Sharing.args Q t)) 0) /\
+       Sharing.bisim H H (List.nth i (Sharing.args H x) 0)
+         (Category.cv m (List.nth i (List.map c (Sharing.args Q t)) 0))
+Closed under the global context
+
+@ColLift.result_pair
+     : forall (ar : nat -> nat) (Q : Sharing.graph) (E : list (nat * nat)) 
+         (c : nat -> nat) (H : Sharing.graph) (m : Category.cmap),
+       Category.object ar Q ->
+       ColBase.classes ar Q E c ->
+       Category.object ar H ->
+       Category.arrow Q H m ->
+       ColBase.respects E H m ->
+       forall a : ColAddr.addr,
+       ColAddr.node Q c a ->
+       Sharing.live Q (ColAddr.cls Q c a) /\
+       Sharing.bisim H H (ColLift.result H m a) (Category.cv m (ColAddr.cls Q c a))
+Closed under the global context
+
+@ColLift.result_bisim
+     : forall (ar : nat -> nat) (Q : Sharing.graph) (E : list (nat * nat)) 
+         (c : nat -> nat) (H : Sharing.graph) (m : Category.cmap),
+       Category.object ar Q ->
+       ColBase.classes ar Q E c ->
+       Category.object ar H ->
+       Category.arrow Q H m ->
+       ColBase.respects E H m ->
+       forall a : ColAddr.addr,
+       ColAddr.node Q c a ->
+       Sharing.bisim H H (ColLift.result H m a) (Category.cv m (ColAddr.cls Q c a))
+Closed under the global context
+
+@ColLift.result_live
+     : forall (ar : nat -> nat) (Q : Sharing.graph) (E : list (nat * nat)) 
+         (c : nat -> nat) (H : Sharing.graph) (m : Category.cmap),
+       Category.object ar Q ->
+       ColBase.classes ar Q E c ->
+       Category.object ar H ->
+       Category.arrow Q H m ->
+       ColBase.respects E H m ->
+       forall a : ColAddr.addr, ColAddr.node Q c a -> Sharing.live H (ColLift.result H m a)
+Closed under the global context
+
+@ColLift.result_shape
+     : forall (ar : nat -> nat) (Q : Sharing.graph) (E : list (nat * nat)) 
+         (c : nat -> nat) (H : Sharing.graph) (m : Category.cmap),
+       Category.object ar Q ->
+       ColBase.classes ar Q E c ->
+       Category.object ar H ->
+       Category.arrow Q H m ->
+       ColBase.respects E H m ->
+       forall a : ColAddr.addr,
+       ColAddr.node Q c a ->
+       Category.internal Q (ColAddr.cls Q c a) ->
+       Sharing.label H (ColLift.result H m a) = Sharing.label Q (ColAddr.cls Q c a) /\
+       length (Sharing.args H (ColLift.result H m a)) = length (Sharing.args Q (ColAddr.cls Q c a))
+Closed under the global context
+
+@ColLift.result_sons
+     : forall (ar : nat -> nat) (Q : Sharing.graph) (E : list (nat * nat)) 
+         (c : nat -> nat) (H : Sharing.graph) (m : Category.cmap),
+       Category.object ar Q ->
+       ColBase.classes ar Q E c ->
+       Category.object ar H ->
+       Category.arrow Q H m ->
+       ColBase.respects E H m ->
+       forall a : ColAddr.addr,
+       ColAddr.node Q c a ->
+       Category.internal Q (ColAddr.cls Q c a) ->
+       Sharing.args H (ColLift.result H m a) = List.map (ColLift.result H m) (ColKids.sons Q c a)
+Closed under the global context
+
+@ColLift.result_op
+     : forall (ar : nat -> nat) (Q : Sharing.graph) (E : list (nat * nat)) 
+         (c : nat -> nat) (H : Sharing.graph) (m : Category.cmap),
+       Category.object ar Q ->
+       ColBase.classes ar Q E c ->
+       Category.object ar H ->
+       Category.arrow Q H m ->
+       ColBase.respects E H m ->
+       forall a : ColAddr.addr,
+       ColAddr.node Q c a ->
+       Category.internal Q (ColAddr.cls Q c a) ->
+       Sharing.label H (ColLift.result H m a) = Sharing.label Q (ColAddr.cls Q c a) /\
+       Sharing.args H (ColLift.result H m a) = List.map (ColLift.result H m) (ColKids.kids Q c a)
+Closed under the global context
+
+ColMinima.single_cone
+     : forall (ar : nat -> nat) (A P : Sharing.graph) (f : Category.cmap),
+       Category.object ar P ->
+       Category.arrow A P f ->
+       CategoryPlusColimit.cone ar (0 :: nil) (ColMinima.singleton A) (ColBase.given nil) P
+         (ColMinima.one_arm f)
+Closed under the global context
+
+ColMinima.singleton_retraction
+     : forall (ar : nat -> nat) (A P : Sharing.graph) (f : Category.cmap),
+       Category.object ar A ->
+       Category.object ar P ->
+       Category.arrow A P f ->
+       ColMinima.singleton_weak ar A P f <->
+       (exists r : Category.cmap,
+          Category.arrow P A r /\ Category.same A (Category.comp r f) Category.unitmap)
+Closed under the global context
+
+ColMinima.identity_colimit
+     : forall (ar : nat -> nat) (A : Sharing.graph),
+       Category.object ar A -> ColMinima.singleton_colim ar A A Category.unitmap
+Closed under the global context
+
+ColMinima.augmented_object
+     : forall v r : nat, Category.object ColExamples.unary (ColMinima.augmented v r)
+Closed under the global context
+
+ColMinima.first_inclusion
+     : forall v r : nat, Category.arrow ColExamples.first (ColMinima.augmented v r) Category.unitmap
+Closed under the global context
+
+ColMinima.fold_morphism
+     : forall v r : nat, Category.arrow (ColMinima.augmented v r) ColExamples.first ColMinima.fold_back
+Closed under the global context
+
+ColMinima.section_law
+     : Category.same ColExamples.first (Category.comp ColMinima.fold_back Category.unitmap)
+         Category.unitmap
+Closed under the global context
+
+ColMinima.augmented_weak
+     : forall v r : nat,
+       ColMinima.singleton_weak ColExamples.unary ColExamples.first (ColMinima.augmented v r)
+         Category.unitmap
+Closed under the global context
+
+ColMinima.augmented_vertices
+     : forall v r : nat, length (Sharing.verts (ColMinima.augmented v r)) = S v
+Closed under the global context
+
+ColMinima.augmented_roots
+     : forall v r : nat, length (Matching.rts (ColMinima.augmented v r)) = S r
+Closed under the global context
+
+ColMinima.augmented_universal
+     : forall v r : nat,
+       ColMinima.singleton_colim ColExamples.unary ColExamples.first (ColMinima.augmented v r)
+         Category.unitmap <-> v = 0 /\ r = 0
+Closed under the global context
+
+ColMinima.independent_excess
+     : forall v r : nat,
+       exists (P : Sharing.graph) (f : Category.cmap),
+         ColMinima.singleton_weak ColExamples.unary ColExamples.first P f /\
+         length (Sharing.verts P) = length (Sharing.verts ColExamples.first) + v /\
+         length (Matching.rts P) = length (Matching.rts ColExamples.first) + r /\
+         (ColMinima.singleton_colim ColExamples.unary ColExamples.first P f <-> v = 0 /\ r = 0)
+Closed under the global context
+
+ColMinima.vertices_alone_insufficient
+     : exists (P : Sharing.graph) (f : Category.cmap),
+         ColMinima.singleton_weak ColExamples.unary ColExamples.first P f /\
+         (forall (H : Sharing.graph) (g : Category.cmap),
+          ColMinima.singleton_weak ColExamples.unary ColExamples.first H g ->
+          length (Sharing.verts P) <= length (Sharing.verts H)) /\
+         ~ ColMinima.singleton_colim ColExamples.unary ColExamples.first P f
+Closed under the global context
+
+ColMinima.roots_alone_insufficient
+     : exists (P : Sharing.graph) (f : Category.cmap),
+         ColMinima.singleton_weak ColExamples.unary ColExamples.first P f /\
+         (forall (H : Sharing.graph) (g : Category.cmap),
+          ColMinima.singleton_weak ColExamples.unary ColExamples.first H g ->
+          length (Matching.rts P) <= length (Matching.rts H)) /\
+         ~ ColMinima.singleton_colim ColExamples.unary ColExamples.first P f
+Closed under the global context
+
+ColMinimaTests.no_generators
+     : forall (J : list nat) (A : nat -> Sharing.graph), ColBase.okds J A nil
+Closed under the global context
+
+ColMinimaTests.empty_family
+     : forall (ar : nat -> nat) (A : nat -> Sharing.graph), ColBase.okobjs ar nil A
+Closed under the global context
+
+ColMinimaTests.empty_diagram
+     : forall (ar : nat -> nat) (A : nat -> Sharing.graph),
+       match
+         ColDecision.decide_colimit (ColMinimaTests.empty_family ar A)
+           (ColMinimaTests.no_generators nil A)
+       with
+       | @ColDecision.Universal _ _ _ _ P _ _ =>
+           Sharing.verts P = nil /\ Matching.rts P = nil /\ Matching.edges P = nil
+       | _ => False
+       end
+Closed under the global context
+
+ColMinimaTests.one_loop
+     : ColBase.okobjs ColExamples.unary (0 :: nil) (ColMinima.singleton ColExamples.circle)
+Closed under the global context
+
+ColMinimaTests.closed_cycle
+     : match
+         ColDecision.decide_colimit ColMinimaTests.one_loop
+           (ColMinimaTests.no_generators (0 :: nil) (ColMinima.singleton ColExamples.circle))
+       with
+       | @ColDecision.Universal _ _ _ _ P f _ =>
+           length (Sharing.verts P) = 1 /\ ColMinimaTests.has_loop P (Category.cv (f 0) 0)
+       | _ => False
+       end
+Closed under the global context
+
+ColMinimaTests.components_valid
+     : ColBase.okobjs ColExamples.unary (0 :: 1 :: nil) ColMinimaTests.components
+Closed under the global context
+
+ColMinimaTests.cycle_outside_open_cone
+     : match
+         ColDecision.decide_colimit ColMinimaTests.components_valid
+           (ColMinimaTests.no_generators (0 :: 1 :: nil) ColMinimaTests.components)
+       with
+       | @ColDecision.Universal _ _ _ _ P f _ =>
+           let x := Category.cv (f 0) 0 in
+           let y := Category.cv (f 1) 0 in
+           length (Sharing.verts P) = 2 /\
+           ColMinimaTests.has_loop P x /\
+           x <> y /\
+           Sharing.args P y = nil /\
+           Sharing.roots P y = 1 /\ (exists a : nat, Sharing.label P y = inr a)
+       | _ => False
+       end
+Closed under the global context
+
+@ColModel.equal_classes
+     : forall (X : Type) (t : X -> nat) (xs ys : list X),
+       List.map t xs = List.map t ys -> List.Forall2 (fun x y : X => t x = t y) xs ys
+Closed under the global context
+
+ColModel.color_bisim
+     : forall (Q : Sharing.graph) (c : nat -> nat) (P : Sharing.graph) (t : nat -> nat),
+       Sharing.graph_ok P ->
+       ColModel.painted Q c P t ->
+       forall x y : nat, Sharing.live P x -> Sharing.live P y -> t x = t y -> Sharing.bisim P P x y
+Closed under the global context
+
+ColModel.painted_rank
+     : forall (ar : nat -> nat) (Q : Sharing.graph) (c : nat -> nat) (P : Sharing.graph)
+         (t : nat -> nat), Category.object ar Q -> ColModel.painted Q c P t -> Category.ranked ar P
+Closed under the global context
+
+ColModel.promotes
+     : forall (Q P : Sharing.graph) (f : Category.cmap),
+       Sharing.graph_ok P -> ColModel.fresh_leaves Q -> ColBase.rigid Q P f -> Category.arrow Q P f
+Closed under the global context
+
+ColModel.painted_good
+     : forall (ar : nat -> nat) (Q : Sharing.graph) (c : nat -> nat) (P : Sharing.graph)
+         (t : nat -> nat),
+       Category.object ar Q ->
+       ColModel.painted Q c P t ->
+       List.NoDup (Sharing.verts P) ->
+       (forall x y : nat, Sharing.live P x -> List.In y (Sharing.args P x) -> Sharing.live P y) ->
+       Sharing.graph_ok P
+Closed under the global context
+
+@ColModel.compact_closed
+     : forall (ar : nat -> nat) (Q : Sharing.graph) (E : list (nat * nat)) (c : nat -> nat),
+       Category.object ar Q ->
+       ColBase.classes ar Q E c ->
+       forall x y : nat,
+       Sharing.live ColModel.compact x ->
+       List.In y (Sharing.args ColModel.compact x) -> Sharing.live ColModel.compact y
+Closed under the global context
+
+@ColModel.compact_paint
+     : forall (ar : nat -> nat) (Q : Sharing.graph) (E : list (nat * nat)) (c : nat -> nat),
+       Category.object ar Q -> ColBase.classes ar Q E c -> ColModel.painted Q c ColModel.compact c
+Closed under the global context
+
+@ColModel.compact_good
+     : forall (ar : nat -> nat) (Q : Sharing.graph) (E : list (nat * nat)) (c : nat -> nat),
+       Category.object ar Q -> ColBase.classes ar Q E c -> Sharing.graph_ok ColModel.compact
+Closed under the global context
+
+@ColModel.compact_rigid
+     : forall (ar : nat -> nat) (Q : Sharing.graph) (E : list (nat * nat)) (c : nat -> nat),
+       Category.object ar Q ->
+       ColBase.classes ar Q E c -> ColBase.rigid Q ColModel.compact Category.unitmap
+Closed under the global context
+
+@ColModel.compact_object
+     : forall (ar : nat -> nat) (Q : Sharing.graph) (E : list (nat * nat)) (c : nat -> nat),
+       Category.object ar Q -> ColBase.classes ar Q E c -> Category.object ar ColModel.compact
+Closed under the global context
+
+@ColModel.compact_respects
+     : forall (ar : nat -> nat) (Q : Sharing.graph) (E : list (nat * nat)) (c : nat -> nat),
+       Category.object ar Q ->
+       ColBase.equations Q E ->
+       ColBase.classes ar Q E c -> ColBase.respects E ColModel.compact Category.unitmap
+Closed under the global context
+
+@ColModel.simulate
+     : forall (ar : nat -> nat) (Q : Sharing.graph) (E : list (nat * nat)) (c : nat -> nat),
+       Category.object ar Q ->
+       ColBase.classes ar Q E c ->
+       forall (H : Sharing.graph) (m : Category.cmap),
+       Category.object ar H ->
+       Category.arrow Q H m ->
+       ColBase.respects E H m ->
+       CategoryPlusCycle.paths_into (ColBase.Tgraph Q c) H
+         (fun t y : nat => Sharing.live Q t /\ Sharing.bisim H H (Category.cv m t) y)
+Closed under the global context
+
+@ColObstruction.compact_cone
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph) (ds : ColBase.arrows)
+         (b : ColBase.dv -> ColBase.dv -> bool) (e : ColBase.dp -> ColBase.dp -> bool)
+         (Q : Sharing.graph) (g : CategoryPlusColimit.family) (c : nat -> nat),
+       ColBase.rigid_closed J A ds b e ->
+       ColBase.quotient ar J A b e Q g ->
+       ColBase.classes ar Q (ColFactor.requirements J A g) c ->
+       CategoryPlusColimit.cone ar J A (ColBase.given ds) ColModel.compact
+         (ColFactor.coneof Category.unitmap)
+Closed under the global context
+
+@ColObstruction.compact_separates
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph) (ds : ColBase.arrows)
+         (b : ColBase.dv -> ColBase.dv -> bool) (e : ColBase.dp -> ColBase.dp -> bool)
+         (Q : Sharing.graph) (g : CategoryPlusColimit.family) (c : nat -> nat),
+       ColBase.rigid_closed J A ds b e ->
+       ColBase.quotient ar J A b e Q g ->
+       ColBase.classes ar Q (ColFactor.requirements J A g) c ->
+       forall i x a : nat,
+       Sharing.label Q (Category.cv (g i) x) = inr a ->
+       CategoryPlusCycle.separated ar J A (ColBase.given ds) i x ColModel.compact
+         (ColFactor.coneof Category.unitmap)
+Closed under the global context
+
+@ColObstruction.cycle_bars
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph) (ds : ColBase.arrows)
+         (b : ColBase.dv -> ColBase.dv -> bool) (e : ColBase.dp -> ColBase.dp -> bool)
+         (Q : Sharing.graph) (g : CategoryPlusColimit.family) (c : nat -> nat),
+       ColBase.okobjs ar J A ->
+       ColBase.rigid_closed J A ds b e ->
+       ColBase.forced ar J A ds b e ->
+       ColBase.quotient ar J A b e Q g ->
+       ColBase.classes ar Q (ColFactor.requirements J A g) c ->
+       ColBase.danger Q c ->
+       ~
+       (exists (P : Sharing.graph) (f : CategoryPlusColimit.family),
+          CategoryPlusColimit.weak ar J A (ColBase.given ds) P f)
+Closed under the global context
+
+ColPaths.openb_spec
+     : forall (Q : Wiring.Drag) (a : ColAddr.addr), ColPaths.openb Q a = true <-> ColAddr.opened Q a
+Closed under the global context
+
+ColPaths.index_spec
+     : forall (Q : Wiring.Drag) (c : nat -> nat) (a : ColAddr.addr) (i : nat),
+       List.In i (ColPaths.indices Q c a) <->
+       ColAddr.opened Q a /\ i < length (Sharing.args Q (ColAddr.cls Q c a))
+Closed under the global context
+
+ColPaths.self_subtree
+     : forall (Q : Wiring.Drag) (c : nat -> nat) (n : nat) (a : ColAddr.addr),
+       List.In a (ColPaths.subtree Q c n a)
+Closed under the global context
+
+ColPaths.subtree_address
+     : forall (Q : Wiring.Drag) (c : nat -> nat) (n : nat) (a b : ColAddr.addr),
+       List.In b (ColPaths.subtree Q c n a) ->
+       fst b = fst a /\ (exists u : list nat, snd b = (u ++ snd a)%list)
+Closed under the global context
+
+@ColPaths.unique_concat
+     : forall (A B : Type) (f : A -> list B) (xs : list A),
+       List.NoDup xs ->
+       (forall x : A, List.NoDup (f x)) ->
+       (forall (x y : A) (z : B), List.In z (f x) -> List.In z (f y) -> x = y) ->
+       List.NoDup (List.flat_map f xs)
+Closed under the global context
+
+ColPaths.subtree_once
+     : forall (Q : Wiring.Drag) (c : nat -> nat) (n : nat) (a : ColAddr.addr),
+       List.NoDup (ColPaths.subtree Q c n a)
+Closed under the global context
+
+ColPaths.places_once
+     : forall (Q : Sharing.graph) (c : nat -> nat) (n : nat),
+       Sharing.graph_ok Q -> List.NoDup (ColPaths.places Q c n)
+Closed under the global context
+
+ColPaths.subtree_nodes
+     : forall (Q : Sharing.graph) (c : nat -> nat) (n : nat) (a b : ColAddr.addr),
+       ColAddr.node Q c a -> List.In b (ColPaths.subtree Q c n a) -> ColAddr.node Q c b
+Closed under the global context
+
+ColPaths.subtree_extend
+     : forall (Q : Wiring.Drag) (c : nat -> nat) (n : nat) (a b : ColAddr.addr) (i : nat),
+       List.In b (ColPaths.subtree Q c n a) ->
+       List.In i (ColPaths.indices Q c b) ->
+       List.In (ColPaths.child b i) (ColPaths.subtree Q c (S n) a)
+Closed under the global context
+
+ColPaths.subtree_mono
+     : forall (Q : Wiring.Drag) (c : nat -> nat) (n k : nat) (a b : ColAddr.addr),
+       List.In b (ColPaths.subtree Q c n a) -> n <= k -> List.In b (ColPaths.subtree Q c k a)
+Closed under the global context
+
+ColPaths.indexed_address
+     : forall (Q : Sharing.graph) (c : nat -> nat) (a : ColAddr.addr),
+       ColAddr.node Q c a ->
+       Sharing.live Q (fst a) /\ List.In a (ColPaths.subtree Q c (length (snd a)) (fst a, nil))
+Closed under the global context
+
+ColPaths.node_origin
+     : forall (Q : Sharing.graph) (c : nat -> nat) (a : ColAddr.addr),
+       ColAddr.node Q c a -> snd a = nil \/ (exists b : nat, Sharing.label Q (fst a) = inr b)
+Closed under the global context
+
+ColPaths.address_walk
+     : forall (ar : nat -> nat) (Q : Sharing.graph) (E : list (nat * nat)) (c : nat -> nat),
+       Category.object ar Q ->
+       ColBase.classes ar Q E c ->
+       forall a : ColAddr.addr,
+       ColAddr.node Q c a ->
+       PushoutPaths.walk (ColBase.Tgraph Q c) (c (fst a)) (length (snd a)) (ColAddr.cls Q c a)
+Closed under the global context
+
+ColPaths.node_walk
+     : forall (ar : nat -> nat) (Q : Sharing.graph) (E : list (nat * nat)) (c : nat -> nat),
+       Category.object ar Q ->
+       ColBase.classes ar Q E c ->
+       forall (x : nat) (p : list nat),
+       ColAddr.node Q c (x, p) ->
+       PushoutPaths.walk (ColBase.Tgraph Q c) (c x) (length p) (ColAddr.cls Q c (x, p))
+Closed under the global context
+
+ColPaths.node_bound
+     : forall (ar : nat -> nat) (Q : Sharing.graph) (E : list (nat * nat)) (c : nat -> nat) (n : nat),
+       Category.object ar Q ->
+       ColBase.classes ar Q E c ->
+       ColBase.stop Q c n -> forall (x : nat) (p : list nat), ColAddr.node Q c (x, p) -> length p <= n
+Closed under the global context
+
+ColPaths.places_spec
+     : forall (ar : nat -> nat) (Q : Sharing.graph) (E : list (nat * nat)) (c : nat -> nat) (n : nat),
+       Category.object ar Q ->
+       ColBase.classes ar Q E c ->
+       ColBase.stop Q c n ->
+       forall a : ColAddr.addr, List.In a (ColPaths.places Q c n) <-> ColAddr.node Q c a
+Closed under the global context
+
+@ColPaths.total_ext
+     : forall (X : Type) (xs : list X) (f g : X -> nat),
+       (forall x : X, f x = g x) -> ColPaths.total xs f = ColPaths.total xs g
+Closed under the global context
+
+@ColPaths.total_map
+     : forall (X Y : Type) (xs : list X) (f : X -> Y) (g : Y -> nat),
+       ColPaths.total (List.map f xs) g = ColPaths.total xs (fun x : X => g (f x))
+Closed under the global context
+
+@ColPaths.concat_size
+     : forall (X Y : Type) (xs : list X) (f : X -> list Y),
+       length (List.flat_map f xs) = ColPaths.total xs (fun x : X => length (f x))
+Closed under the global context
+
+ColPaths.slot_values
+     : forall xs : list nat, List.map (fun i : nat => List.nth i xs 0) (List.seq 0 (length xs)) = xs
+Closed under the global context
+
+ColPaths.slot_sum
+     : forall (xs : list nat) (f : nat -> nat),
+       ColPaths.total (List.seq 0 (length xs)) (fun i : nat => f (List.nth i xs 0)) =
+       ColPaths.total xs f
+Closed under the global context
+
+ColPaths.subtree_size
+     : forall (Q : Wiring.Drag) (c : nat -> nat) (n : nat) (a : ColAddr.addr),
+       ColAddr.opened Q a ->
+       length (ColPaths.subtree Q c n a) =
+       1 + ColPaths.descendants (ColBase.Tgraph Q c) n (ColAddr.cls Q c a)
+Closed under the global context
+
+ColPaths.base_size
+     : forall (Q : Wiring.Drag) (c : nat -> nat) (n x : nat),
+       length (ColPaths.subtree Q c n (x, nil)) = 1 + ColPaths.spare Q c n x
+Closed under the global context
+
+ColPaths.places_size
+     : forall (Q : Wiring.Drag) (c : nat -> nat) (n : nat),
+       length (ColPaths.places Q c n) =
+       length (Sharing.verts Q) + ColPaths.total (Sharing.verts Q) (ColPaths.spare Q c n)
+Closed under the global context
+
+ColRigid.vertices_spec
+     : forall (J : list nat) (A : nat -> Sharing.graph) (u : ColBase.dv),
+       List.In u (ColRigid.vtags J A) <-> ColBase.vin J A u
+Closed under the global context
+
+ColRigid.pins_tag_spec
+     : forall (J : list nat) (A : nat -> Sharing.graph) (p : ColBase.dp),
+       List.In p (ColRigid.ptags J A) <-> ColBase.pinin J A p
+Closed under the global context
+
+ColRigid.class_vertex
+     : forall (J : list nat) (A : nat -> Sharing.graph) (b : ColBase.dv -> ColBase.dv -> bool)
+         (e : ColBase.dp -> ColBase.dp -> bool) (u : ColBase.dv),
+       ColBase.vin J A u -> Sharing.live (ColRigid.rigid_graph J A b e) (ColRigid.vcode J A b u)
+Closed under the global context
+
+ColRigid.vertex_hit
+     : forall (J : list nat) (A : nat -> Sharing.graph) (b : ColBase.dv -> ColBase.dv -> bool)
+         (e : ColBase.dp -> ColBase.dp -> bool) (x : nat),
+       Sharing.live (ColRigid.rigid_graph J A b e) x ->
+       exists u : ColBase.dv, ColBase.vin J A u /\ ColRigid.vcode J A b u = x
+Closed under the global context
+
+ColRigid.obj_ok
+     : forall (J : list nat) (A : nat -> Sharing.graph) (ar : nat -> nat),
+       ColBase.okobjs ar J A -> forall i : nat, List.In i J -> Sharing.graph_ok (A i)
+Closed under the global context
+
+ColRigid.vertex_equivalence
+     : forall (J : list nat) (A : nat -> Sharing.graph) (b : ColBase.dv -> ColBase.dv -> bool)
+         (e : ColBase.dp -> ColBase.dp -> bool) (ds : ColBase.arrows),
+       ColBase.rigid_closed J A ds b e ->
+       ColBase.eqtable (fun x : ColBase.dv => List.In x (ColRigid.vtags J A)) b
+Closed under the global context
+
+ColRigid.pin_equivalence
+     : forall (J : list nat) (A : nat -> Sharing.graph) (b : ColBase.dv -> ColBase.dv -> bool)
+         (e : ColBase.dp -> ColBase.dp -> bool) (ds : ColBase.arrows),
+       ColBase.rigid_closed J A ds b e ->
+       ColBase.eqtable (fun x : ColBase.dp => List.In x (ColRigid.ptags J A)) e
+Closed under the global context
+
+ColRigid.vc_good
+     : forall (J : list nat) (A : nat -> Sharing.graph) (b : ColBase.dv -> ColBase.dv -> bool)
+         (e : ColBase.dp -> ColBase.dp -> bool) (ds : ColBase.arrows),
+       ColBase.rigid_closed J A ds b e ->
+       forall u : ColBase.dv,
+       ColBase.vin J A u ->
+       ColBase.vin J A (ColRigid.vcanon J A b u) /\ b u (ColRigid.vcanon J A b u) = true
+Closed under the global context
+
+ColRigid.pc_good
+     : forall (J : list nat) (A : nat -> Sharing.graph) (b : ColBase.dv -> ColBase.dv -> bool)
+         (e : ColBase.dp -> ColBase.dp -> bool) (ds : ColBase.arrows),
+       ColBase.rigid_closed J A ds b e ->
+       forall p : ColBase.dp,
+       ColBase.pinin J A p ->
+       ColBase.pinin J A (ColRigid.pcanon J A e p) /\ e p (ColRigid.pcanon J A e p) = true
+Closed under the global context
+
+ColRigid.vc_prefer
+     : forall (J : list nat) (A : nat -> Sharing.graph) (b : ColBase.dv -> ColBase.dv -> bool)
+         (e : ColBase.dp -> ColBase.dp -> bool) (ds : ColBase.arrows),
+       ColBase.rigid_closed J A ds b e ->
+       forall u : ColBase.dv,
+       ColBase.vin J A u ->
+       ColRigid.internal_tag A u = true -> ColRigid.internal_tag A (ColRigid.vcanon J A b u) = true
+Closed under the global context
+
+ColRigid.pc_prefer
+     : forall (J : list nat) (A : nat -> Sharing.graph) (b : ColBase.dv -> ColBase.dv -> bool)
+         (e : ColBase.dp -> ColBase.dp -> bool) (ds : ColBase.arrows),
+       ColBase.rigid_closed J A ds b e ->
+       forall p : ColBase.dp,
+       ColBase.pinin J A p ->
+       ColRigid.edge_tag p = true -> ColRigid.edge_tag (ColRigid.pcanon J A e p) = true
+Closed under the global context
+
+ColRigid.vc_eq
+     : forall (J : list nat) (A : nat -> Sharing.graph) (b : ColBase.dv -> ColBase.dv -> bool)
+         (e : ColBase.dp -> ColBase.dp -> bool) (ds : ColBase.arrows),
+       ColBase.rigid_closed J A ds b e ->
+       forall u v : ColBase.dv,
+       ColBase.vin J A u ->
+       ColBase.vin J A v -> ColRigid.vcode J A b u = ColRigid.vcode J A b v <-> b u v = true
+Closed under the global context
+
+ColRigid.pc_eq
+     : forall (J : list nat) (A : nat -> Sharing.graph) (b : ColBase.dv -> ColBase.dv -> bool)
+         (e : ColBase.dp -> ColBase.dp -> bool) (ds : ColBase.arrows),
+       ColBase.rigid_closed J A ds b e ->
+       forall p q : ColBase.dp,
+       ColBase.pinin J A p ->
+       ColBase.pinin J A q -> ColRigid.pcanon J A e p = ColRigid.pcanon J A e q <-> e p q = true
+Closed under the global context
+
+ColRigid.head_tagged
+     : forall (J : list nat) (A : nat -> Sharing.graph) (ar : nat -> nat),
+       ColBase.okobjs ar J A ->
+       forall p : ColBase.dp, ColBase.pinin J A p -> ColBase.vin J A (ColBase.taghead A p)
+Closed under the global context
+
+ColRigid.head_equal
+     : forall (J : list nat) (A : nat -> Sharing.graph) (b : ColBase.dv -> ColBase.dv -> bool)
+         (e : ColBase.dp -> ColBase.dp -> bool) (ar : nat -> nat) (ds : ColBase.arrows),
+       ColBase.okobjs ar J A ->
+       ColBase.rigid_closed J A ds b e ->
+       forall p q : ColBase.dp,
+       ColBase.pinin J A p ->
+       ColBase.pinin J A q -> e p q = true -> ColRigid.owner J A b p = ColRigid.owner J A b q
+Closed under the global context
+
+ColRigid.vc_fixed
+     : forall (J : list nat) (A : nat -> Sharing.graph) (b : ColBase.dv -> ColBase.dv -> bool)
+         (e : ColBase.dp -> ColBase.dp -> bool) (ds : ColBase.arrows),
+       ColBase.rigid_closed J A ds b e ->
+       forall u : ColBase.dv,
+       ColBase.vin J A u -> ColRigid.vcode J A b (ColRigid.vcanon J A b u) = ColRigid.vcode J A b u
+Closed under the global context
+
+ColRigid.compatible_inputs
+     : forall (J : list nat) (A : nat -> Sharing.graph) (b : ColBase.dv -> ColBase.dv -> bool)
+         (e : ColBase.dp -> ColBase.dp -> bool) (ar : nat -> nat) (ds : ColBase.arrows),
+       ColBase.okobjs ar J A ->
+       ColBase.rigid_closed J A ds b e ->
+       forall i x j y : nat,
+       List.In i J ->
+       List.In j J ->
+       Category.internal (A i) x ->
+       Category.internal (A j) y ->
+       b (i, x) (j, y) = true ->
+       Sharing.label (A i) x = Sharing.label (A j) y /\
+       List.map (fun z : nat => ColRigid.vcode J A b (i, z)) (Sharing.args (A i) x) =
+       List.map (fun z : nat => ColRigid.vcode J A b (j, z)) (Sharing.args (A j) y)
+Closed under the global context
+
+ColRigid.op_preserved
+     : forall (J : list nat) (A : nat -> Sharing.graph) (b : ColBase.dv -> ColBase.dv -> bool)
+         (e : ColBase.dp -> ColBase.dp -> bool) (ar : nat -> nat) (ds : ColBase.arrows),
+       ColBase.okobjs ar J A ->
+       ColBase.rigid_closed J A ds b e ->
+       forall i x : nat,
+       List.In i J ->
+       Category.internal (A i) x ->
+       Sharing.label (ColRigid.rigid_graph J A b e) (ColRigid.vcode J A b (i, x)) =
+       Sharing.label (A i) x /\
+       Sharing.args (ColRigid.rigid_graph J A b e) (ColRigid.vcode J A b (i, x)) =
+       List.map (fun z : nat => ColRigid.vcode J A b (i, z)) (Sharing.args (A i) x)
+Closed under the global context
+
+ColRigid.canon_origin
+     : forall (J : list nat) (A : nat -> Sharing.graph) (b : ColBase.dv -> ColBase.dv -> bool)
+         (e : ColBase.dp -> ColBase.dp -> bool) (ds : ColBase.arrows),
+       ColBase.rigid_closed J A ds b e ->
+       forall x : nat,
+       Sharing.live (ColRigid.rigid_graph J A b e) x ->
+       ColBase.vin J A (Cantor.of_nat x) /\ ColRigid.vcode J A b (Cantor.of_nat x) = x
+Closed under the global context
+
+ColRigid.op_origin
+     : forall (J : list nat) (A : nat -> Sharing.graph) (b : ColBase.dv -> ColBase.dv -> bool)
+         (e : ColBase.dp -> ColBase.dp -> bool) (ds : ColBase.arrows),
+       ColBase.rigid_closed J A ds b e ->
+       forall x : nat,
+       Category.internal (ColRigid.rigid_graph J A b e) x ->
+       exists i y : nat, List.In i J /\ Category.internal (A i) y /\ ColRigid.vcode J A b (i, y) = x
+Closed under the global context
+
+ColRigid.free_label
+     : forall (J : list nat) (A : nat -> Sharing.graph) (b : ColBase.dv -> ColBase.dv -> bool)
+         (e : ColBase.dp -> ColBase.dp -> bool) (x a : nat),
+       Sharing.label (ColRigid.rigid_graph J A b e) x = inr a -> x = a
+Closed under the global context
+
+ColRigid.graph_good
+     : forall (J : list nat) (A : nat -> Sharing.graph) (b : ColBase.dv -> ColBase.dv -> bool)
+         (e : ColBase.dp -> ColBase.dp -> bool) (ar : nat -> nat) (ds : ColBase.arrows),
+       ColBase.okobjs ar J A ->
+       ColBase.rigid_closed J A ds b e -> Sharing.graph_ok (ColRigid.rigid_graph J A b e)
+Closed under the global context
+
+ColRigid.graph_rank
+     : forall (J : list nat) (A : nat -> Sharing.graph) (b : ColBase.dv -> ColBase.dv -> bool)
+         (e : ColBase.dp -> ColBase.dp -> bool) (ar : nat -> nat) (ds : ColBase.arrows),
+       ColBase.okobjs ar J A ->
+       ColBase.rigid_closed J A ds b e -> Category.ranked ar (ColRigid.rigid_graph J A b e)
+Closed under the global context
+
+ColRigid.pcode_edge
+     : forall (J : list nat) (A : nat -> Sharing.graph) (b : ColBase.dv -> ColBase.dv -> bool)
+         (e : ColBase.dp -> ColBase.dp -> bool) (ds : ColBase.arrows),
+       ColBase.rigid_closed J A ds b e ->
+       forall i x k : nat,
+       ColBase.pinin J A (i, Category.Iedge x k) ->
+       ColRigid.pcode J A b e (i, Category.Iedge x k) = Category.Iedge (ColRigid.vcode J A b (i, x)) k
+Closed under the global context
+
+ColRigid.edge_valid
+     : forall (J : list nat) (A : nat -> Sharing.graph) (b : ColBase.dv -> ColBase.dv -> bool)
+         (e : ColBase.dp -> ColBase.dp -> bool) (ar : nat -> nat) (ds : ColBase.arrows),
+       ColBase.okobjs ar J A ->
+       ColBase.rigid_closed J A ds b e ->
+       forall i x k : nat,
+       ColBase.pinin J A (i, Category.Iedge x k) ->
+       Category.valid (ColRigid.rigid_graph J A b e) (Category.Iedge (ColRigid.vcode J A b (i, x)) k) /\
+       Category.head (ColRigid.rigid_graph J A b e) (Category.Iedge (ColRigid.vcode J A b (i, x)) k) =
+       ColRigid.owner J A b (i, Category.Iedge x k)
+Closed under the global context
+
+ColRigid.numbered_root
+     : forall (J : list nat) (A : nat -> Sharing.graph) (b : ColBase.dv -> ColBase.dv -> bool)
+         (e : ColBase.dp -> ColBase.dp -> bool) (p : ColBase.dp),
+       ColBase.pinin J A p ->
+       ColRigid.root_tag (ColRigid.pcanon J A e p) = true ->
+       ColRigid.slot J A b e (ColRigid.pcanon J A e p) <
+       length (ColRigid.row J A b e (ColRigid.owner J A b (ColRigid.pcanon J A e p))) /\
+       List.nth (ColRigid.slot J A b e (ColRigid.pcanon J A e p))
+         (ColRigid.row J A b e (ColRigid.owner J A b (ColRigid.pcanon J A e p))) ColRigid.default_pin =
+       ColRigid.pcanon J A e p
+Closed under the global context
+
+ColRigid.pin_valid
+     : forall (J : list nat) (A : nat -> Sharing.graph) (b : ColBase.dv -> ColBase.dv -> bool)
+         (e : ColBase.dp -> ColBase.dp -> bool) (ar : nat -> nat) (ds : ColBase.arrows),
+       ColBase.okobjs ar J A ->
+       ColBase.rigid_closed J A ds b e ->
+       forall p : ColBase.dp,
+       ColBase.pinin J A p ->
+       Category.valid (ColRigid.rigid_graph J A b e) (ColRigid.pcode J A b e p) /\
+       Category.head (ColRigid.rigid_graph J A b e) (ColRigid.pcode J A b e p) = ColRigid.owner J A b p
+Closed under the global context
+
+ColRigid.roots_hit
+     : forall (J : list nat) (A : nat -> Sharing.graph) (b : ColBase.dv -> ColBase.dv -> bool)
+         (e : ColBase.dp -> ColBase.dp -> bool) (x k : nat),
+       Category.valid (ColRigid.rigid_graph J A b e) (Category.Iroot x k) ->
+       exists p : ColBase.dp, ColBase.pinin J A p /\ ColRigid.pcode J A b e p = Category.Iroot x k
+Closed under the global context
+
+ColRigid.pcode_eq
+     : forall (J : list nat) (A : nat -> Sharing.graph) (b : ColBase.dv -> ColBase.dv -> bool)
+         (e : ColBase.dp -> ColBase.dp -> bool) (ar : nat -> nat) (ds : ColBase.arrows),
+       ColBase.okobjs ar J A ->
+       ColBase.rigid_closed J A ds b e ->
+       forall p q : ColBase.dp,
+       ColBase.pinin J A p ->
+       ColBase.pinin J A q -> ColRigid.pcode J A b e p = ColRigid.pcode J A b e q <-> e p q = true
+Closed under the global context
+
+ColRigid.quotient_arm
+     : forall (J : list nat) (A : nat -> Sharing.graph) (b : ColBase.dv -> ColBase.dv -> bool)
+         (e : ColBase.dp -> ColBase.dp -> bool) (ar : nat -> nat) (ds : ColBase.arrows),
+       ColBase.okobjs ar J A ->
+       ColBase.rigid_closed J A ds b e ->
+       forall i : nat,
+       List.In i J ->
+       ColBase.rigid (A i) (ColRigid.rigid_graph J A b e) (ColRigid.rigid_arms J A b e i)
+Closed under the global context
+
+ColRigid.graph_regular
+     : forall (J : list nat) (A : nat -> Sharing.graph) (b : ColBase.dv -> ColBase.dv -> bool)
+         (e : ColBase.dp -> ColBase.dp -> bool) (ar : nat -> nat) (ds : ColBase.arrows),
+       ColBase.okobjs ar J A ->
+       ColBase.rigid_closed J A ds b e -> Category.regular (ColRigid.rigid_graph J A b e)
+Closed under the global context
+
+ColRigid.rigid_quotient
+     : forall (J : list nat) (A : nat -> Sharing.graph) (b : ColBase.dv -> ColBase.dv -> bool)
+         (e : ColBase.dp -> ColBase.dp -> bool) (ar : nat -> nat) (ds : ColBase.arrows),
+       ColBase.okobjs ar J A ->
+       ColBase.rigid_closed J A ds b e ->
+       ColBase.quotient ar J A b e (ColRigid.rigid_graph J A b e) (ColRigid.rigid_arms J A b e)
+Closed under the global context
+
+@ColRigidChoice.order_spec
+     : forall (X : Type) (all : list X) (wanted : X -> bool) (x : X),
+       List.In x (ColRigidChoice.ordered all wanted) <-> List.In x all
+Closed under the global context
+
+@ColRigidChoice.candidate
+     : forall (X : Type) (all : list X) (eqv : X -> X -> bool) (wanted : X -> bool) (x y : X),
+       List.In y (ColRigidChoice.candidates all eqv wanted x) <-> List.In y all /\ eqv x y = true
+Closed under the global context
+
+@ColRigidChoice.choose_spec
+     : forall (X : Type) (all : list X) (eqv : X -> X -> bool) (wanted : X -> bool),
+       (forall x : X, List.In x all -> eqv x x = true) ->
+       forall x : X,
+       List.In x all ->
+       List.In (ColRigidChoice.choose all eqv wanted x) all /\
+       eqv x (ColRigidChoice.choose all eqv wanted x) = true
+Closed under the global context
+
+@ColRigidChoice.choose_wanted
+     : forall (X : Type) (all : list X) (eqv : X -> X -> bool) (wanted : X -> bool),
+       (forall x : X, List.In x all -> eqv x x = true) ->
+       forall x : X,
+       List.In x all -> wanted x = true -> wanted (ColRigidChoice.choose all eqv wanted x) = true
+Closed under the global context
+
+@ColRigidChoice.choose_same
+     : forall (X : Type) (all : list X) (eqv : X -> X -> bool) (wanted : X -> bool),
+       (forall x : X, List.In x all -> eqv x x = true) ->
+       (forall x y : X, List.In x all -> List.In y all -> eqv x y = true -> eqv y x = true) ->
+       (forall x y z : X,
+        List.In x all ->
+        List.In y all -> List.In z all -> eqv x y = true -> eqv y z = true -> eqv x z = true) ->
+       forall x y : X,
+       List.In x all ->
+       List.In y all ->
+       eqv x y = true ->
+       ColRigidChoice.choose all eqv wanted x = ColRigidChoice.choose all eqv wanted y
+Closed under the global context
+
+@ColRigidChoice.choose_iff
+     : forall (X : Type) (all : list X) (eqv : X -> X -> bool) (wanted : X -> bool),
+       (forall x : X, List.In x all -> eqv x x = true) ->
+       (forall x y : X, List.In x all -> List.In y all -> eqv x y = true -> eqv y x = true) ->
+       (forall x y z : X,
+        List.In x all ->
+        List.In y all -> List.In z all -> eqv x y = true -> eqv y z = true -> eqv x z = true) ->
+       forall x y : X,
+       List.In x all ->
+       List.In y all ->
+       ColRigidChoice.choose all eqv wanted x = ColRigidChoice.choose all eqv wanted y <->
+       eqv x y = true
+Closed under the global context
+
+@ColRigidChoice.choose_fixed
+     : forall (X : Type) (all : list X) (eqv : X -> X -> bool) (wanted : X -> bool),
+       (forall x : X, List.In x all -> eqv x x = true) ->
+       (forall x y : X, List.In x all -> List.In y all -> eqv x y = true -> eqv y x = true) ->
+       (forall x y z : X,
+        List.In x all ->
+        List.In y all -> List.In z all -> eqv x y = true -> eqv y z = true -> eqv x z = true) ->
+       forall x : X,
+       List.In x all ->
+       ColRigidChoice.choose all eqv wanted (ColRigidChoice.choose all eqv wanted x) =
+       ColRigidChoice.choose all eqv wanted x
+Closed under the global context
+
+@ColRigidChoice.index_spec
+     : forall (X : Type) (dec : forall u v : X, {u = v} + {u <> v}) (x : X) (l : list X) (d : X),
+       List.In x l ->
+       ColRigidChoice.index dec x l < length l /\ List.nth (ColRigidChoice.index dec x l) l d = x
+Closed under the global context
+
+@ColRigidChoice.index_back
+     : forall (X : Type) (dec : forall u v : X, {u = v} + {u <> v}) (n : nat) (l : list X) (d : X),
+       List.NoDup l -> n < length l -> ColRigidChoice.index dec (List.nth n l d) l = n
+Closed under the global context
+
+@ColRigidChoice.bucket_member
+     : forall (X : Type) (dec : forall u v : X, {u = v} + {u <> v}) (all : list X) 
+         (represent : X -> X) (accept : X -> bool) (owner : X -> nat) (x : X) 
+         (v : nat),
+       List.In x (ColRigidChoice.bucket dec all represent accept owner v) <->
+       (exists y : X, List.In y all /\ represent y = x) /\ accept x = true /\ owner x = v
+Closed under the global context
+
+@ColRigidChoice.number_export
+     : forall (X : Type) (dec : forall u v : X, {u = v} + {u <> v}) (all : list X) 
+         (represent : X -> X) (accept : X -> bool) (owner : X -> nat) (x d : X),
+       List.In x all ->
+       accept (represent x) = true ->
+       let r := represent x in
+       ColRigidChoice.number dec all represent accept owner r <
+       length (ColRigidChoice.bucket dec all represent accept owner (owner r)) /\
+       List.nth (ColRigidChoice.number dec all represent accept owner r)
+         (ColRigidChoice.bucket dec all represent accept owner (owner r)) d = r
+Closed under the global context
+
+@ColRigidChoice.number_import
+     : forall (X : Type) (dec : forall u v : X, {u = v} + {u <> v}) (all : list X) 
+         (represent : X -> X) (accept : X -> bool) (owner : X -> nat) (v i : nat) 
+         (d : X),
+       i < length (ColRigidChoice.bucket dec all represent accept owner v) ->
+       let r := List.nth i (ColRigidChoice.bucket dec all represent accept owner v) d in
+       (exists y : X, List.In y all /\ represent y = r) /\
+       accept r = true /\ owner r = v /\ ColRigidChoice.number dec all represent accept owner r = i
+Closed under the global context
+
+ColSharp.project_le
+     : forall k x : nat, x <= k -> ColSharp.project k x = x
+Closed under the global context
+
+ColSharp.project_gt
+     : forall k x : nat, k < x -> ColSharp.project k x = 0
+Closed under the global context
+
+ColSharp.project_bound
+     : forall k x : nat, ColSharp.project k x <= k
+Closed under the global context
+
+ColSharp.project_bunch
+     : forall k o x : nat, Sharing.live (ColSharpSpan.bunch k o) x -> ColSharp.project k x = 0
+Closed under the global context
+
+@ColSharp.total_const
+     : forall (T : Type) (f : T -> nat) (l : list T) (z : nat),
+       (forall x : T, List.In x l -> f x = z) -> ColPaths.total l f = length l * z
+Closed under the global context
+
+@ColSharp.total_join
+     : forall (T : Type) (f : T -> nat) (l r : list T),
+       ColPaths.total (l ++ r) f = ColPaths.total l f + ColPaths.total r f
+Closed under the global context
+
+ColSharp.value_classes
+     : forall d k o : nat,
+       ColBase.classes (ColSharpSpan.ranks d) (ColSharpSpan.provisional d k o)
+         (ColFactor.requirements ColExamples.indices (ColSharpSpan.diagram d k o)
+            ColSharpSpan.embed_all) (ColSharp.project k)
+Closed under the global context
+
+ColSharp.class_successors
+     : forall d k o x : nat,
+       Sharing.args (ColBase.Tgraph (ColSharpSpan.provisional d k o) (ColSharp.project k)) x =
+       (if PeanoNat.Nat.ltb x k then List.repeat (S x) d else nil)
+Closed under the global context
+
+ColSharp.bounded_walk
+     : forall d k o x n y : nat,
+       x <= k ->
+       PushoutPaths.walk (ColBase.Tgraph (ColSharpSpan.provisional d k o) (ColSharp.project k)) x n y ->
+       x + n = y /\ y <= k
+Closed under the global context
+
+ColSharp.enough
+     : forall d k o : nat, ColBase.stop (ColSharpSpan.provisional d k o) (ColSharp.project k) (S k)
+Closed under the global context
+
+ColSharp.subcost
+     : forall d k o x n : nat,
+       x <= k ->
+       k <= x + n ->
+       ColPaths.descendants (ColBase.Tgraph (ColSharpSpan.provisional d k o) (ColSharp.project k)) n x =
+       ColBounds.geometric d (k - x)
+Closed under the global context
+
+ColSharp.cheap
+     : forall d k o x : nat,
+       List.In x (List.seq 0 (S k)) ->
+       ColPaths.spare (ColSharpSpan.provisional d k o) (ColSharp.project k) (S k) x = 0
+Closed under the global context
+
+ColSharp.full_cost
+     : forall d k o x : nat,
+       List.In x (List.seq (S k) o) ->
+       ColPaths.spare (ColSharpSpan.provisional d k o) (ColSharp.project k) (S k) x =
+       ColBounds.geometric d k
+Closed under the global context
+
+ColSharp.exact_cost
+     : forall d k o : nat, ColConclusions.cardinality = S k + o + o * ColBounds.geometric d k
+Closed under the global context
+
+ColSharp.span_colimit
+     : forall d k o : nat,
+       ColSharpSpan.admissible d k ->
+       exists (P : Sharing.graph) (f : CategoryPlusColimit.family),
+         CategoryPlusColimit.colim (ColSharpSpan.ranks d) ColExamples.indices
+           (ColSharpSpan.diagram d k o) (ColBase.given ColExamples.legs) P f /\
+         length (Sharing.verts P) = S k + o + o * ColBounds.geometric d k
+Closed under the global context
+
+ColSharp.span_minimum
+     : forall d k o : nat,
+       ColSharpSpan.admissible d k ->
+       forall (H : Sharing.graph) (f : CategoryPlusColimit.family),
+       CategoryPlusColimit.weak (ColSharpSpan.ranks d) ColExamples.indices 
+         (ColSharpSpan.diagram d k o) (ColBase.given ColExamples.legs) H f ->
+       S k + o + o * ColBounds.geometric d k <= length (Sharing.verts H)
+Closed under the global context
+
+@ColSharpMax.solved
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph) (ds : ColBase.arrows),
+       ColBase.okobjs ar J A ->
+       forall (P : Sharing.graph) (f : CategoryPlusColimit.family),
+       CategoryPlusColimit.cone ar J A (ColBase.given ds) P f ->
+       forall (b : ColBase.dv -> ColBase.dv -> bool) (e : ColBase.dp -> ColBase.dp -> bool)
+         (Q : Sharing.graph) (g : CategoryPlusColimit.family),
+       ColBase.forced ar J A ds b e ->
+       ColBase.quotient ar J A b e Q g ->
+       exists c : nat -> nat, ColBase.classes ar Q (ColFactor.requirements J A g) c
+Closed under the global context
+
+@ColSharpMax.size_le
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph) (ds : ColBase.arrows),
+       ColBase.okobjs ar J A ->
+       forall (P : Sharing.graph) (f : CategoryPlusColimit.family),
+       CategoryPlusColimit.cone ar J A (ColBase.given ds) P f ->
+       forall m n : nat,
+       ColSharpMax.initial_size ar J A ds m -> ColSharpMax.initial_size ar J A ds n -> m <= n
+Closed under the global context
+
+@ColSharpMax.provisional_unique
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph) (ds : ColBase.arrows),
+       ColBase.okobjs ar J A ->
+       forall (P : Sharing.graph) (f : CategoryPlusColimit.family),
+       CategoryPlusColimit.cone ar J A (ColBase.given ds) P f ->
+       forall m n : nat,
+       ColSharpMax.initial_size ar J A ds m -> ColSharpMax.initial_size ar J A ds n -> m = n
+Closed under the global context
+
+ColSharpMax.arity_cap
+     : forall (ar : nat -> nat) (d : nat) (Q : Sharing.graph),
+       Category.object ar Q ->
+       (forall a : nat, ar a <= d) ->
+       forall x : nat, Sharing.live Q x -> length (Sharing.args Q x) <= d
+Closed under the global context
+
+@ColSharpMax.universal_upper
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph) (ds : ColBase.arrows)
+         (P : Sharing.graph) (f : CategoryPlusColimit.family) (d N : nat),
+       ColBase.okobjs ar J A ->
+       ColSharpMax.initial_size ar J A ds N ->
+       (forall a : nat, ar a <= d) ->
+       CategoryPlusColimit.colim ar J A (ColBase.given ds) P f ->
+       length (Sharing.verts P) <= N + ColArithmetic.extra N d
+Closed under the global context
+
+ColSharpMax.positive_attainment
+     : forall N d : nat,
+       0 < N -> exists k o : nat, ColSharpMax.attains N d (ColSharpSpan.diagram d k o)
+Closed under the global context
+
+ColSharpMax.no_live
+     : forall x : nat, ~ Sharing.live ColSharpMax.nil_drag x
+Closed under the global context
+
+ColSharpMax.no_pin
+     : forall p : Category.pin, ~ Category.valid ColSharpMax.nil_drag p
+Closed under the global context
+
+ColSharpMax.nil_obj
+     : forall d : nat, Category.object (ColSharpSpan.ranks d) ColSharpMax.nil_drag
+Closed under the global context
+
+ColSharpMax.nil_arrow
+     : forall G : Sharing.graph, Category.arrow ColSharpMax.nil_drag G Category.unitmap
+Closed under the global context
+
+ColSharpMax.nil_same
+     : forall m n : Category.cmap, Category.same ColSharpMax.nil_drag m n
+Closed under the global context
+
+ColSharpMax.nil_closed
+     : ColBase.rigid_closed ColExamples.indices ColSharpMax.nil_span ColExamples.legs
+         ColSharpSpan.same_v ColSharpSpan.same_p
+Closed under the global context
+
+ColSharpMax.nil_quotient
+     : forall d : nat,
+       ColBase.quotient (ColSharpSpan.ranks d) ColExamples.indices ColSharpMax.nil_span
+         ColSharpSpan.same_v ColSharpSpan.same_p ColSharpMax.nil_drag ColSharpSpan.embed_all
+Closed under the global context
+
+ColSharpMax.nil_colimit
+     : forall d : nat,
+       CategoryPlusColimit.colim (ColSharpSpan.ranks d) ColExamples.indices ColSharpMax.nil_span
+         (ColBase.given ColExamples.legs) ColSharpMax.nil_drag ColSharpSpan.embed_all
+Closed under the global context
+
+ColSharpMax.zero_attainment
+     : forall d : nat, ColSharpMax.attains 0 d ColSharpMax.nil_span
+Closed under the global context
+
+ColSharpMax.sharp_maximum
+     : forall N d : nat,
+       (forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph) 
+          (ds : ColBase.arrows) (P : Sharing.graph) (f : CategoryPlusColimit.family),
+        ColBase.okobjs ar J A ->
+        ColSharpMax.initial_size ar J A ds N ->
+        (forall a : nat, ar a <= d) ->
+        CategoryPlusColimit.colim ar J A (ColBase.given ds) P f ->
+        length (Sharing.verts P) <= N + ColArithmetic.extra N d) /\
+       (exists A : nat -> Sharing.graph, ColSharpMax.attains N d A)
+Closed under the global context
+
+ColSharpSpan.provisional_live
+     : forall d k o x : nat, Sharing.live (ColSharpSpan.provisional d k o) x <-> x <= k + o
+Closed under the global context
+
+ColSharpSpan.chain_live
+     : forall d k x : nat, Sharing.live (ColSharpSpan.chain d k) x <-> x <= k
+Closed under the global context
+
+ColSharpSpan.bunch_live
+     : forall k o x : nat, Sharing.live (ColSharpSpan.bunch k o) x <-> x = 0 \/ k < x <= k + o
+Closed under the global context
+
+ColSharpSpan.source_live
+     : forall x : nat, Sharing.live ColExamples.source x <-> x = 0
+Closed under the global context
+
+ColSharpSpan.supply_pos
+     : forall k x : nat, 0 < ColSharpSpan.supply k x <-> x = 0 \/ k < x
+Closed under the global context
+
+ColSharpSpan.provisional_op
+     : forall d k o x : nat, Category.internal (ColSharpSpan.provisional d k o) x <-> x < k
+Closed under the global context
+
+ColSharpSpan.provisional_good
+     : forall d k o : nat,
+       ColSharpSpan.admissible d k ->
+       Category.object (ColSharpSpan.ranks d) (ColSharpSpan.provisional d k o)
+Closed under the global context
+
+ColSharpSpan.sprout_object
+     : forall (d : nat) (l : list nat),
+       List.NoDup l ->
+       forall f : nat -> nat,
+       Category.object (ColSharpSpan.ranks d)
+         {|
+           Terms.TermDrag.W.names := l;
+           Terms.TermDrag.W.lbl := fun x : nat => inr (f x);
+           Terms.TermDrag.W.exits := fun _ : nat => nil;
+           Terms.TermDrag.W.roots := fun _ : nat => 1
+         |}
+Closed under the global context
+
+ColSharpSpan.center_object
+     : forall d : nat, Category.object (ColSharpSpan.ranks d) ColExamples.source
+Closed under the global context
+
+ColSharpSpan.bunch_object
+     : forall d k o : nat, Category.object (ColSharpSpan.ranks d) (ColSharpSpan.bunch k o)
+Closed under the global context
+
+ColSharpSpan.diagram_objects
+     : forall d k o : nat,
+       ColSharpSpan.admissible d k ->
+       ColBase.okobjs (ColSharpSpan.ranks d) ColExamples.indices (ColSharpSpan.diagram d k o)
+Closed under the global context
+
+ColSharpSpan.from_center
+     : forall G : Sharing.graph,
+       Sharing.graph_ok G ->
+       Sharing.live G 0 ->
+       0 < Sharing.roots G 0 -> Category.arrow ColExamples.source G Category.unitmap
+Closed under the global context
+
+ColSharpSpan.diagram_maps
+     : forall d k o : nat,
+       ColSharpSpan.admissible d k ->
+       ColBase.okds ColExamples.indices (ColSharpSpan.diagram d k o) ColExamples.legs
+Closed under the global context
+
+ColSharpSpan.same_p_spec
+     : forall x y : ColBase.dp, ColSharpSpan.same_p x y = true <-> snd x = snd y
+Closed under the global context
+
+ColSharpSpan.same_v_spec
+     : forall x y : ColBase.dv, ColSharpSpan.same_v x y = true <-> snd x = snd y
+Closed under the global context
+
+ColSharpSpan.sprout_rigid
+     : forall G Q : Sharing.graph,
+       Sharing.graph_ok G ->
+       (forall x : nat, Sharing.live G x -> Sharing.live Q x /\ Sharing.roots G x <= Sharing.roots Q x) ->
+       (forall x : nat, Sharing.live G x -> exists t : nat, Sharing.label G x = inr t) ->
+       ColBase.rigid G Q Category.unitmap
+Closed under the global context
+
+@ColSharpSpan.embeddings
+     : forall d k o : nat,
+       ColSharpSpan.admissible d k ->
+       forall i : nat,
+       List.In i ColExamples.indices ->
+       ColBase.rigid (ColSharpSpan.diagram d k o i) (ColSharpSpan.provisional d k o)
+         (ColSharpSpan.embed_all i)
+Closed under the global context
+
+@ColSharpSpan.first_closed
+     : forall d k o : nat,
+       ColSharpSpan.admissible d k ->
+       ColBase.rigid_closed ColExamples.indices (ColSharpSpan.diagram d k o) ColExamples.legs
+         ColSharpSpan.same_v ColSharpSpan.same_p
+Closed under the global context
+
+@ColSharpSpan.first_quotient
+     : forall d k o : nat,
+       ColSharpSpan.admissible d k ->
+       ColBase.quotient (ColSharpSpan.ranks d) ColExamples.indices (ColSharpSpan.diagram d k o)
+         ColSharpSpan.same_v ColSharpSpan.same_p (ColSharpSpan.provisional d k o)
+         ColSharpSpan.embed_all
+Closed under the global context
+
+@ColSharpSpan.overlap
+     : forall d k o i j x : nat,
+       List.In i ColExamples.indices ->
+       List.In j ColExamples.indices ->
+       Sharing.live (ColSharpSpan.diagram d k o i) x ->
+       Sharing.live (ColSharpSpan.diagram d k o j) x -> i = j \/ x = 0
+Closed under the global context
+
+@ColSharpSpan.overlap_pin
+     : forall (d k o i j : nat) (p : Category.pin),
+       List.In i ColExamples.indices ->
+       List.In j ColExamples.indices ->
+       Category.valid (ColSharpSpan.diagram d k o i) p ->
+       Category.valid (ColSharpSpan.diagram d k o j) p -> i = j \/ Category.valid ColExamples.source p
+Closed under the global context
+
+@ColSharpSpan.equality_at_center
+     : forall d k o : nat,
+       ColSharpSpan.admissible d k ->
+       forall (H : Sharing.graph) (f : CategoryPlusColimit.family),
+       CategoryPlusColimit.cone (ColSharpSpan.ranks d) ColExamples.indices 
+         (ColSharpSpan.diagram d k o) (ColBase.given ColExamples.legs) H f ->
+       forall i : nat, List.In i ColExamples.indices -> Category.same ColExamples.source (f i) (f 0)
+Closed under the global context
+
+@ColSharpSpan.first_forced
+     : forall d k o : nat,
+       ColSharpSpan.admissible d k ->
+       ColBase.forced (ColSharpSpan.ranks d) ColExamples.indices (ColSharpSpan.diagram d k o)
+         ColExamples.legs ColSharpSpan.same_v ColSharpSpan.same_p
+Closed under the global context
+
+@ColSize.colimit_retract
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph)
+         (D : nat -> nat -> Category.cmap -> Prop) (P H : Sharing.graph)
+         (f g : CategoryPlusColimit.family),
+       CategoryPlusColimit.colim ar J A D P f ->
+       CategoryPlusColimit.weak ar J A D H g ->
+       exists m n : Category.cmap,
+         CategoryPlusColimit.med J A P f H g m /\
+         CategoryPlusColimit.med J A H g P f n /\ Category.same P (Category.comp n m) Category.unitmap
+Closed under the global context
+
+@ColSize.weak_minimum
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph)
+         (D : nat -> nat -> Category.cmap -> Prop) (P H : Sharing.graph)
+         (f g : CategoryPlusColimit.family),
+       CategoryPlusColimit.colim ar J A D P f ->
+       CategoryPlusColimit.weak ar J A D H g -> length (Sharing.verts P) <= length (Sharing.verts H)
+Closed under the global context
+
+@ColSize.weak_incidence_minimum
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph)
+         (D : nat -> nat -> Category.cmap -> Prop) (P H : Sharing.graph)
+         (f g : CategoryPlusColimit.family),
+       CategoryPlusColimit.colim ar J A D P f ->
+       CategoryPlusColimit.weak ar J A D H g ->
+       length (Matching.edges P) <= length (Matching.edges H) /\
+       length (Matching.rts P) <= length (Matching.rts H)
+Closed under the global context
+
+@ColSize.finite_inverse
+     : forall (X Y : Type) (xs : list X) (ys : list Y) (m : X -> Y) (n : Y -> X),
+       (forall x : X, List.In x xs -> n (m x) = x) ->
+       List.NoDup xs ->
+       (forall x : X, List.In x xs -> List.In (m x) ys) ->
+       length ys <= length xs -> forall y : Y, List.In y ys -> m (n y) = y
+Closed under the global context
+
+ColSize.retract_inverse
+     : forall (P H : Sharing.graph) (m n : Category.cmap),
+       Sharing.graph_ok P ->
+       Category.arrow P H m ->
+       Category.arrow H P n ->
+       Category.same P (Category.comp n m) Category.unitmap ->
+       length (Sharing.verts H) <= length (Sharing.verts P) ->
+       length (Matching.rts H) <= length (Matching.rts P) ->
+       Category.same H (Category.comp m n) Category.unitmap
+Closed under the global context
+
+ColSize.weak_exactly_minimal
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph)
+         (D : nat -> nat -> Category.cmap -> Prop) (P H : Sharing.graph)
+         (f g : CategoryPlusColimit.family),
+       CategoryPlusColimit.colim ar J A D P f ->
+       CategoryPlusColimit.weak ar J A D H g ->
+       CategoryPlusColimit.colim ar J A D H g <->
+       length (Sharing.verts H) = length (Sharing.verts P) /\
+       length (Matching.rts H) = length (Matching.rts P)
+Closed under the global context
+
+@ColUniversal.at_old
+     : forall (Q : Sharing.graph) (c : nat -> nat) (H : Sharing.graph) (m : Category.cmap)
+         (xs : list ColAddr.addr),
+       ColExpand.names_exact Q c xs ->
+       forall x : nat, Sharing.live Q x -> ColUniversal.image (ColExpand.entry x) = Category.cv m x
+Closed under the global context
+
+@ColUniversal.lift_rigid
+     : forall (ar : nat -> nat) (Q : Sharing.graph) (E : list (nat * nat)) 
+         (c : nat -> nat) (H : Sharing.graph) (m : Category.cmap),
+       Category.object ar Q ->
+       ColBase.classes ar Q E c ->
+       Category.object ar H ->
+       Category.arrow Q H m ->
+       ColBase.respects E H m ->
+       forall xs : list ColAddr.addr,
+       List.NoDup xs ->
+       ColExpand.names_exact Q c xs -> ColBase.rigid ColExpand.expansion H ColUniversal.lift
+Closed under the global context
+
+@ColUniversal.lift_arrow
+     : forall (ar : nat -> nat) (Q : Sharing.graph) (E : list (nat * nat)) 
+         (c : nat -> nat) (H : Sharing.graph) (m : Category.cmap),
+       Category.object ar Q ->
+       ColBase.classes ar Q E c ->
+       Category.object ar H ->
+       Category.arrow Q H m ->
+       ColBase.respects E H m ->
+       forall xs : list ColAddr.addr,
+       List.NoDup xs ->
+       ColExpand.names_exact Q c xs ->
+       ColModel.fresh_leaves Q -> Category.arrow ColExpand.expansion H ColUniversal.lift
+Closed under the global context
+
+@ColUniversal.lift_same
+     : forall (Q : Sharing.graph) (c : nat -> nat) (H : Sharing.graph) (m : Category.cmap),
+       Category.arrow Q H m ->
+       forall xs : list ColAddr.addr,
+       ColExpand.names_exact Q c xs ->
+       Category.same Q (Category.comp ColUniversal.lift ColExpand.insert) m
+Closed under the global context
+
+@ColUniversal.freshQ
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph)
+         (b : ColBase.dv -> ColBase.dv -> bool) (e : ColBase.dp -> ColBase.dp -> bool)
+         (Q : Sharing.graph) (g : CategoryPlusColimit.family),
+       ColBase.quotient ar J A b e Q g -> ColModel.fresh_leaves Q
+Closed under the global context
+
+@ColUniversal.exp_cone
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph) (ds : ColBase.arrows)
+         (b : ColBase.dv -> ColBase.dv -> bool) (e : ColBase.dp -> ColBase.dp -> bool)
+         (Q : Sharing.graph) (g : CategoryPlusColimit.family) (c : nat -> nat),
+       ColBase.rigid_closed J A ds b e ->
+       ColBase.quotient ar J A b e Q g ->
+       ColBase.classes ar Q (ColFactor.requirements J A g) c ->
+       forall xs : list ColAddr.addr,
+       List.NoDup xs ->
+       ColExpand.names_exact Q c xs ->
+       CategoryPlusColimit.cone ar J A (ColBase.given ds) ColExpand.expansion
+         (ColFactor.coneof ColExpand.insert)
+Closed under the global context
+
+@ColUniversal.exp_generated
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph)
+         (b : ColBase.dv -> ColBase.dv -> bool) (e : ColBase.dp -> ColBase.dp -> bool)
+         (Q : Sharing.graph) (g : CategoryPlusColimit.family) (c : nat -> nat),
+       ColBase.quotient ar J A b e Q g ->
+       forall xs : list ColAddr.addr,
+       List.NoDup xs ->
+       ColExpand.names_exact Q c xs ->
+       CategoryPlusColimit.generated J A ColExpand.expansion (ColFactor.coneof ColExpand.insert)
+Closed under the global context
+
+@ColUniversal.exp_weak
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph) (ds : ColBase.arrows)
+         (b : ColBase.dv -> ColBase.dv -> bool) (e : ColBase.dp -> ColBase.dp -> bool)
+         (Q : Sharing.graph) (g : CategoryPlusColimit.family) (c : nat -> nat),
+       ColBase.okobjs ar J A ->
+       ColBase.rigid_closed J A ds b e ->
+       ColBase.forced ar J A ds b e ->
+       ColBase.quotient ar J A b e Q g ->
+       ColBase.classes ar Q (ColFactor.requirements J A g) c ->
+       forall xs : list ColAddr.addr,
+       List.NoDup xs ->
+       ColExpand.names_exact Q c xs ->
+       CategoryPlusColimit.weak ar J A (ColBase.given ds) ColExpand.expansion
+         (ColFactor.coneof ColExpand.insert)
+Closed under the global context
+
+@ColUniversal.exp_colimit
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph) (ds : ColBase.arrows)
+         (b : ColBase.dv -> ColBase.dv -> bool) (e : ColBase.dp -> ColBase.dp -> bool)
+         (Q : Sharing.graph) (g : CategoryPlusColimit.family) (c : nat -> nat),
+       ColBase.okobjs ar J A ->
+       ColBase.rigid_closed J A ds b e ->
+       ColBase.forced ar J A ds b e ->
+       ColBase.quotient ar J A b e Q g ->
+       ColBase.classes ar Q (ColFactor.requirements J A g) c ->
+       forall xs : list ColAddr.addr,
+       List.NoDup xs ->
+       ColExpand.names_exact Q c xs ->
+       CategoryPlusColimit.colim ar J A (ColBase.given ds) ColExpand.expansion
+         (ColFactor.coneof ColExpand.insert)
+Closed under the global context
+
+ColValues.chosen_classes
+     : forall (ar : nat -> nat) (Q : Sharing.graph) (E : list (nat * nat)),
+       Category.object ar Q ->
+       ColBase.equations Q E ->
+       ColValuesClosure.consistent Q (ColValuesClosure.closed_pairs Q E) = true ->
+       ColBase.classes ar Q E (ColValuesClosure.choose Q (ColValuesClosure.closed_pairs Q E))
+Closed under the global context
+
+ColValues.clash
+     : forall (ar : nat -> nat) (Q : Sharing.graph) (E : list (nat * nat)),
+       Category.object ar Q ->
+       ColBase.equations Q E ->
+       ColValuesClosure.consistent Q (ColValuesClosure.closed_pairs Q E) = false ->
+       ~
+       (exists (H : Sharing.graph) (m : Category.cmap),
+          Category.object ar H /\ Category.arrow Q H m /\ ColBase.respects E H m)
+Closed under the global context
+
+ColValues.class_vertex
+     : forall (ar : nat -> nat) (Q : Sharing.graph) (E : list (nat * nat)) (c : nat -> nat),
+       ColBase.classes ar Q E c ->
+       forall x : nat, Sharing.live (ColBase.Tgraph Q c) x <-> Sharing.live Q x /\ c x = x
+Closed under the global context
+
+ColValues.Tgraph_ok
+     : forall (ar : nat -> nat) (Q : Sharing.graph) (E : list (nat * nat)) (c : nat -> nat),
+       Category.object ar Q -> ColBase.classes ar Q E c -> Sharing.graph_ok (ColBase.Tgraph Q c)
+Closed under the global context
+
+ColValues.Tgraph_size
+     : forall (Q : Sharing.graph) (c : nat -> nat),
+       length (Sharing.verts (ColBase.Tgraph Q c)) <= length (Sharing.verts Q)
+Closed under the global context
+
+ColValues.visited
+     : forall (G : Sharing.graph) (x n y : nat),
+       Sharing.graph_ok G ->
+       PushoutPaths.walk G x n y ->
+       CategoryPlusCycle.class_cycle G x \/
+       (exists vs : list nat,
+          List.NoDup vs /\
+          List.incl vs (Sharing.verts G) /\
+          length vs = S n /\
+          (forall z : nat,
+           List.In z vs -> exists d k : nat, PushoutPaths.walk G x d z /\ PushoutPaths.walk G z k y))
+Closed under the global context
+
+ColValues.long_walk_cycle
+     : forall (G : Sharing.graph) (x n y : nat),
+       Sharing.graph_ok G ->
+       PushoutPaths.walk G x n y -> length (Sharing.verts G) <= n -> CategoryPlusCycle.class_cycle G x
+Closed under the global context
+
+ColValues.ends_spec
+     : forall (G : Sharing.graph) (x n : nat),
+       Sharing.live G x ->
+       forall y : nat, List.In y (ColValues.ends G x n) <-> PushoutPaths.walk G x n y
+Closed under the global context
+
+ColValues.layer_spec
+     : forall (ar : nat -> nat) (Q : Sharing.graph) (E : list (nat * nat)) (c : nat -> nat),
+       ColBase.classes ar Q E c ->
+       forall n : nat,
+       ColValues.layer_test Q c n = true <->
+       (exists x a y : nat,
+          Sharing.live Q x /\
+          Sharing.label Q x = inr a /\ PushoutPaths.walk (ColBase.Tgraph Q c) (c x) n y)
+Closed under the global context
+
+ColValues.detected
+     : forall (ar : nat -> nat) (Q : Sharing.graph) (E : list (nat * nat)) (c : nat -> nat),
+       Category.object ar Q ->
+       ColBase.classes ar Q E c ->
+       forall n : nat,
+       length (Sharing.verts (ColBase.Tgraph Q c)) <= n ->
+       ColValues.layer_test Q c n = true <-> ColBase.danger Q c
+Closed under the global context
+
+ColValues.not_detected
+     : forall (ar : nat -> nat) (Q : Sharing.graph) (E : list (nat * nat)) (c : nat -> nat),
+       ColBase.classes ar Q E c ->
+       forall n : nat, ColValues.layer_test Q c n = false <-> ColBase.stop Q c n
+Closed under the global context
+
+ColValuesClosure.mem_spec
+     : forall (R : ColValuesClosure.table) (x y : nat),
+       ColValuesClosure.mem R x y = true <-> ColValuesClosure.related R x y
+Closed under the global context
+
+ColValuesClosure.grows
+     : forall (Q : Sharing.graph) (R : ColValuesClosure.table) (x y : nat),
+       ColValuesClosure.related (ColValuesClosure.grow Q R) x y <->
+       ColValuesClosure.related R x y \/
+       ColValuesClosure.related R y x \/
+       (exists z : nat,
+          ColValuesClosure.related R x z /\ ColValuesClosure.related R z y /\ Sharing.live Q y) \/
+       (exists u v : nat,
+          ColValuesClosure.related R u v /\
+          List.In (x, y) (List.combine (Sharing.args Q u) (Sharing.args Q v)))
+Closed under the global context
+
+ColValuesClosure.grow_sub
+     : forall (Q : Sharing.graph) (R : list (nat * nat)), List.incl R (ColValuesClosure.grow Q R)
+Closed under the global context
+
+ColValuesClosure.grow_live
+     : forall (Q : Sharing.graph) (R : ColValuesClosure.table),
+       Sharing.graph_ok Q ->
+       ColValuesClosure.on_vertices Q R -> ColValuesClosure.on_vertices Q (ColValuesClosure.grow Q R)
+Closed under the global context
+
+ColValuesClosure.relation_bound
+     : forall (Q : Sharing.graph) (R : ColValuesClosure.table),
+       ColValuesClosure.on_vertices Q R ->
+       List.NoDup R -> length R <= length (Sharing.verts Q) * length (Sharing.verts Q)
+Closed under the global context
+
+ColValuesClosure.saturated
+     : forall (Q : Sharing.graph) (k : nat) (R : ColValuesClosure.table),
+       Sharing.graph_ok Q ->
+       ColValuesClosure.on_vertices Q R ->
+       List.NoDup R ->
+       length (Sharing.verts Q) * length (Sharing.verts Q) <= length R + k ->
+       ColValuesClosure.fixed Q (ColValuesClosure.saturate Q k R)
+Closed under the global context
+
+ColValuesClosure.saturation_live
+     : forall (Q : Sharing.graph) (k : nat) (R : ColValuesClosure.table),
+       Sharing.graph_ok Q ->
+       ColValuesClosure.on_vertices Q R ->
+       ColValuesClosure.on_vertices Q (ColValuesClosure.saturate Q k R)
+Closed under the global context
+
+ColValuesClosure.saturation_sub
+     : forall (Q : Sharing.graph) (k : nat) (R : list (nat * nat)),
+       List.incl R (ColValuesClosure.saturate Q k R)
+Closed under the global context
+
+ColValuesClosure.in_seed
+     : forall (Q : Wiring.Drag) (E : ColValuesClosure.table) (x y : nat),
+       ColValuesClosure.related (ColValuesClosure.seed Q E) x y <->
+       Sharing.live Q x /\ x = y \/ ColValuesClosure.related E x y
+Closed under the global context
+
+ColValuesClosure.seed_live
+     : forall (Q : Sharing.graph) (E : ColValuesClosure.table),
+       ColValuesClosure.on_vertices Q E -> ColValuesClosure.on_vertices Q (ColValuesClosure.seed Q E)
+Closed under the global context
+
+ColValuesClosure.finite_closure
+     : forall (Q : Sharing.graph) (E : ColValuesClosure.table),
+       Sharing.graph_ok Q ->
+       ColValuesClosure.on_vertices Q E ->
+       ColValuesClosure.closure Q E (ColValuesClosure.closed_pairs Q E)
+Closed under the global context
+
+ColValuesClosure.one_pass
+     : forall (Q : Sharing.graph) (P : Sharing.relation),
+       (forall x y : nat, P x y -> P y x) ->
+       (forall x y z : nat, P x y -> P y z -> P x z) ->
+       (forall u v : nat,
+        Sharing.live Q u ->
+        Sharing.live Q v ->
+        P u v ->
+        forall x y : nat, List.In (x, y) (List.combine (Sharing.args Q u) (Sharing.args Q v)) -> P x y) ->
+       forall R : ColValuesClosure.table,
+       ColValuesClosure.on_vertices Q R ->
+       ColValuesClosure.models P R -> ColValuesClosure.models P (ColValuesClosure.grow Q R)
+Closed under the global context
+
+ColValuesClosure.all_passes
+     : forall (Q : Sharing.graph) (P : Sharing.relation),
+       (forall x y : nat, P x y -> P y x) ->
+       (forall x y z : nat, P x y -> P y z -> P x z) ->
+       (forall u v : nat,
+        Sharing.live Q u ->
+        Sharing.live Q v ->
+        P u v ->
+        forall x y : nat, List.In (x, y) (List.combine (Sharing.args Q u) (Sharing.args Q v)) -> P x y) ->
+       Sharing.graph_ok Q ->
+       forall (k : nat) (R : ColValuesClosure.table),
+       ColValuesClosure.on_vertices Q R ->
+       ColValuesClosure.models P R -> ColValuesClosure.models P (ColValuesClosure.saturate Q k R)
+Closed under the global context
+
+ColValuesClosure.least_closure
+     : forall (Q : Sharing.graph) (P : Sharing.relation),
+       (forall x : nat, Sharing.live Q x -> P x x) ->
+       (forall x y : nat, P x y -> P y x) ->
+       (forall x y z : nat, P x y -> P y z -> P x z) ->
+       (forall u v : nat,
+        Sharing.live Q u ->
+        Sharing.live Q v ->
+        P u v ->
+        forall x y : nat, List.In (x, y) (List.combine (Sharing.args Q u) (Sharing.args Q v)) -> P x y) ->
+       forall E : ColValuesClosure.table,
+       Sharing.graph_ok Q ->
+       ColValuesClosure.on_vertices Q E ->
+       ColValuesClosure.models P E -> ColValuesClosure.models P (ColValuesClosure.closed_pairs Q E)
+Closed under the global context
+
+ColValuesClosure.internal_parent
+     : forall Q : Sharing.graph,
+       Sharing.graph_ok Q ->
+       forall x y : nat, Sharing.live Q x -> List.In y (Sharing.args Q x) -> Category.internal Q x
+Closed under the global context
+
+ColValuesClosure.descend_map
+     : forall (P : Sharing.relation) (f : nat -> nat) (us vs : list nat) (x y : nat),
+       List.Forall2 P (List.map f us) (List.map f vs) ->
+       List.In (x, y) (List.combine us vs) -> P (f x) (f y)
+Closed under the global context
+
+ColValuesClosure.forced_pairs
+     : forall (Q H : Sharing.graph) (E : ColValuesClosure.table) (m : Category.cmap),
+       Sharing.graph_ok Q ->
+       Sharing.graph_ok H ->
+       ColValuesClosure.on_vertices Q E ->
+       Category.arrow Q H m ->
+       (forall x y : nat,
+        ColValuesClosure.related E x y -> Sharing.bisim H H (Category.cv m x) (Category.cv m y)) ->
+       forall x y : nat,
+       ColValuesClosure.related (ColValuesClosure.closed_pairs Q E) x y ->
+       Sharing.bisim H H (Category.cv m x) (Category.cv m y)
+Closed under the global context
+
+ColValuesClosure.hd_in
+     : forall (l : list nat) (x : nat), List.In x l -> List.In (List.hd 0 l) l
+Closed under the global context
+
+ColValuesClosure.front_hd
+     : forall (l k : list nat) (x : nat), List.In x l -> List.In (List.hd 0 (l ++ k)) l
+Closed under the global context
+
+@ColValuesClosure.choose_related
+     : forall (Q : Sharing.graph) (E R : ColValuesClosure.table),
+       ColValuesClosure.closure Q E R ->
+       forall x : nat, Sharing.live Q x -> ColValuesClosure.related R x (ColValuesClosure.choose Q R x)
+Closed under the global context
+
+@ColValuesClosure.choose_internal
+     : forall (Q : Sharing.graph) (E R : ColValuesClosure.table),
+       ColValuesClosure.closure Q E R ->
+       forall x : nat, Category.internal Q x -> Category.internal Q (ColValuesClosure.choose Q R x)
+Closed under the global context
+
+@ColValuesClosure.choose_constant
+     : forall (Q : Sharing.graph) (E R : ColValuesClosure.table),
+       ColValuesClosure.closure Q E R ->
+       forall x y : nat,
+       ColValuesClosure.related R x y -> ColValuesClosure.choose Q R x = ColValuesClosure.choose Q R y
+Closed under the global context
+
+@ColValuesClosure.choose_reflects
+     : forall (Q : Sharing.graph) (E R : ColValuesClosure.table),
+       ColValuesClosure.closure Q E R ->
+       forall x y : nat,
+       Sharing.live Q x ->
+       Sharing.live Q y ->
+       ColValuesClosure.choose Q R x = ColValuesClosure.choose Q R y <-> ColValuesClosure.related R x y
+Closed under the global context
+
+@ColValuesClosure.choose_class
+     : forall (Q : Sharing.graph) (E R : ColValuesClosure.table),
+       ColValuesClosure.closure Q E R ->
+       forall x : nat,
+       Sharing.live Q x ->
+       Sharing.live Q (ColValuesClosure.choose Q R x) /\
+       ColValuesClosure.choose Q R (ColValuesClosure.choose Q R x) = ColValuesClosure.choose Q R x
+Closed under the global context
+
+@ColValuesClosure.choose_arguments
+     : forall (Q : Sharing.graph) (E R : ColValuesClosure.table),
+       ColValuesClosure.closure Q E R ->
+       forall u v : nat,
+       ColValuesClosure.related R u v ->
+       length (Sharing.args Q u) = length (Sharing.args Q v) ->
+       List.map (ColValuesClosure.choose Q R) (Sharing.args Q u) =
+       List.map (ColValuesClosure.choose Q R) (Sharing.args Q v)
+Closed under the global context
+
+ColValuesClosure.consistent_internal
+     : forall (Q : Wiring.Drag) (R : ColValuesClosure.table),
+       ColValuesClosure.consistent Q R = true ->
+       forall x y : nat,
+       Category.internal Q x ->
+       Category.internal Q y -> ColValuesClosure.related R x y -> Sharing.label Q x = Sharing.label Q y
+Closed under the global context
+
+ColValuesClosure.consistency_required
+     : forall (Q H : Sharing.graph) (E : ColValuesClosure.table) (m : Category.cmap),
+       Sharing.graph_ok Q ->
+       Sharing.graph_ok H ->
+       ColValuesClosure.on_vertices Q E ->
+       Category.arrow Q H m ->
+       (forall x y : nat,
+        ColValuesClosure.related E x y -> Sharing.bisim H H (Category.cv m x) (Category.cv m y)) ->
+       ColValuesClosure.consistent Q (ColValuesClosure.closed_pairs Q E) = true
+Closed under the global context
+
+ColValuesClosure.internal_choice
+     : forall (ar : nat -> nat) (Q : Sharing.graph) (E R : ColValuesClosure.table),
+       Category.object ar Q ->
+       ColValuesClosure.closure Q E R ->
+       ColValuesClosure.consistent Q R = true ->
+       forall x : nat,
+       Category.internal Q x ->
+       Sharing.label Q (ColValuesClosure.choose Q R x) = Sharing.label Q x /\
+       List.map (ColValuesClosure.choose Q R) (Sharing.args Q (ColValuesClosure.choose Q R x)) =
+       List.map (ColValuesClosure.choose Q R) (Sharing.args Q x)
+Closed under the global context
+
+ColDecision.decide_colimit
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph) (ds : ColBase.arrows),
+       ColBase.okobjs ar J A -> ColBase.okds J A ds -> ColDecision.Verdict ar J A ds
+Closed under the global context
+
+ColClose.solve_rigid
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph) (ds : ColBase.arrows),
+       ColBase.okobjs ar J A ->
+       ColBase.okds J A ds ->
+       {b : ColBase.dv -> ColBase.dv -> bool &
+       {e : ColBase.dp -> ColBase.dp -> bool
+       | ColBase.rigid_closed J A ds b e /\ ColBase.forced ar J A ds b e}} +
+       {~
+        (exists (H : Sharing.graph) (f : CategoryPlusColimit.family),
+           CategoryPlusColimit.cone ar J A (ColBase.given ds) H f)}
+Closed under the global context
+
+ColRigid.build_quotient
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph) (ds : ColBase.arrows)
+         (b : ColBase.dv -> ColBase.dv -> bool) (e : ColBase.dp -> ColBase.dp -> bool),
+       ColBase.okobjs ar J A ->
+       ColBase.okds J A ds ->
+       ColBase.rigid_closed J A ds b e ->
+       {Q : Sharing.graph & {g : CategoryPlusColimit.family | ColBase.quotient ar J A b e Q g}}
+Closed under the global context
+
+ColValues.solve_values
+     : forall (ar : nat -> nat) (Q : Sharing.graph) (E : list (nat * nat)),
+       Category.object ar Q ->
+       ColBase.equations Q E ->
+       {c : nat -> nat | ColBase.classes ar Q E c} +
+       {~
+        (exists (H : Sharing.graph) (m : Category.cmap),
+           Category.object ar H /\ Category.arrow Q H m /\ ColBase.respects E H m)}
+Closed under the global context
+
+ColLayer.cutoff_fast
+     : forall (ar : nat -> nat) (Q : Sharing.graph) (E : list (nat * nat)) (c : nat -> nat),
+       Category.object ar Q ->
+       ColBase.classes ar Q E c -> {ColBase.danger Q c} + {ColBase.stop Q c (length (Sharing.verts Q))}
+Closed under the global context
+
+ColTests.clash_before_values
+     : ColTests.stage_results ColExamples.rigid_conflict = None
+Closed under the global context
+
+ColTests.clash_after_values
+     : ColTests.stage_results ColExamples.value_conflict = Some None
+Closed under the global context
+
+ColTests.cycle_detected
+     : ColTests.stage_results ColExamples.cyclic_span = Some (Some true)
+Closed under the global context
+
+ColTests.finite_detected
+     : ColTests.stage_results ColExamples.finite_span = Some (Some false)
+Closed under the global context
+
+ColTests.incompatible_operators
+     : ColTests.outcome_of
+         (ColDecision.decide_colimit ColExamples.rigid_objects ColExamples.rigid_maps) =
+       ColTests.NoCocone
+Closed under the global context
+
+ColTests.incompatible_values
+     : ColTests.outcome_of
+         (ColDecision.decide_colimit ColExamples.value_objects ColExamples.value_maps) =
+       ColTests.NoCocone
+Closed under the global context
+
+ColTests.forced_cycle
+     : ColTests.outcome_of
+         (ColDecision.decide_colimit ColExamples.cyclic_objects ColExamples.cyclic_maps) =
+       ColTests.CoconeOnly 2
+Closed under the global context
+
+ColTests.finite_colimit
+     : ColTests.outcome_of
+         (ColDecision.decide_colimit ColExamples.finite_objects ColExamples.finite_maps) =
+       ColTests.ColimitOfSize 4
+Closed under the global context
+
+ColTests.fresh_child
+     : match ColDecision.decide_colimit ColExamples.finite_objects ColExamples.finite_maps with
+       | @ColDecision.Universal _ _ _ _ P f _ => ColTests.separate_children P f
+       | _ => false
+       end = true
+Closed under the global context

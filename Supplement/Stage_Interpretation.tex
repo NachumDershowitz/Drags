@@ -1,0 +1,74 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[left=.94in,right=.94in,top=.80in,bottom=.85in]{geometry}
+\usepackage{amsmath,amssymb,xcolor}
+\definecolor{navy}{HTML}{17364C}
+\definecolor{teal}{HTML}{006C63}
+\definecolor{pale}{HTML}{EDF6F4}
+\definecolor{slate}{HTML}{475F6F}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\newcommand{\topline}[1]{{\color{teal}\sffamily\small\bfseries DRAG REWRITING\quad / \quad SUPPLEMENTARY NOTE\hfill #1\par}
+{\color{teal}\hrule height .7pt}\vspace{8pt}}
+\newcommand{\titleline}[1]{{\color{navy}\LARGE\bfseries #1\par}\vspace{2pt}}
+\newcommand{\sub}[1]{\par\vspace{3pt}{\color{teal}\sffamily\bfseries #1}\par\nobreak}
+\newcommand{\claim}[1]{\par\begingroup\setlength{\fboxsep}{8pt}\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{navy}#1}}\par\endgroup}
+\newcommand{\foot}[1]{\vfill{\color{slate}\hrule height .3pt}\vspace{2pt}{\sffamily\footnotesize\color{slate}#1\hfill\thepage\quad/\quad 2\par}}
+\newcommand{\occ}{\operatorname{Occ}}
+\newcommand{\pred}{\operatorname{pred}}
+\newcommand{\sh}{\mathrel{\cong_{\mathit{sh}}}}
+\newcommand{\wire}{\rightsquigarrow}
+\newcommand{\red}{\longrightarrow}
+\begin{document}
+\topline{FORMAL VERIFICATION}
+\titleline{What the formal statements say}
+\claim{The principal result is \texttt{FullRewriting.theorem92}. Its three hypotheses are confluence modulo indexed sharing, the condition on equations, and soundness of rule variants. It proves both implications for arbitrary rule families.}
+\sub{Physical steps and named presentations}
+An ordered list of pairs $(v_i,w_i)$ describes a root-map. Each vertex occurs on its own side as many times as it has roots. The indices distinguish repeated pairs. In \texttt{BlockStage}, an \texttt{operation} checks actual graphs, boards, compatibility and block loads. The separate predicate \texttt{residual} checks a list of surviving pairs. Theorem~84 uses the actual left board and fixed routing. Ordinary steps need no residual map.
+
+For indexed sharing, \texttt{OccurrencePresent} keeps the original vertices without roots and adds a singly rooted copy of the owner of each name, pointing to the original successors. Projection is onto and preserves pointed values and root names. Duplicating owners can change predecessor counts. The guard on a direct step therefore checks demand on the two physical outputs before taking their presentations.
+
+\sub{Theorem 89 and its hypotheses}
+Both boards must wire every sprout of the respective rule side. The congruence allows partial extensions. The staged calculus also allows a common disjoint summand, injective variable renaming and restoration of cut edges under the parameter conditions. Page~2 gives the mathematical interpretation of these operations. The formal proof constructs supported frames from the physical boards, proves the local laws of the staged calculus and derives completeness from the finite comparisons and confluence. Soundness uses just the rule hypothesis. 
+
+\sub{The normal-form argument}
+Suppose a procedure computes reachable representatives $P,Q$ of normal indexed sharing classes, by paths with maps $\alpha,\beta$ from $U,V$. Under Theorem~89,
+\[
+ U=_{\mathcal E,\mathrm{sh}}^\eta V
+   \quad\Longleftrightarrow\quad P\sh^{\beta\eta\alpha^{-1}}Q .
+\]
+A join of $U,V$ and confluence give a join of $P,Q$. Neither class can change, so the comparison follows. Conversely the normalizations and the indicated comparison are a join. The code needs only that every path starting at a computed answer stays in its class. A single irreducible representative need not suffice.
+
+Pointed bisimilarity on finite graphs is decidable. With no prescribed map, enumerate the finitely many occurrence pairings. The functions in \texttt{OccurrenceDecision} take the normalizer as an argument. Their specifications for the generalized theorem are in \texttt{FullRewriting}.
+\sub{Reading the code}
+{\raggedright
+For fixed ranked signatures, \texttt{FullSignature.fixed92} requires confluence only for forks starting in the given signature.
+Lemma~90 is \texttt{FullRewriting.soundness93}.
+Lemma~91 is \texttt{FullCalculus.completeness91}.\par}
+\foot{The principal statements and hypotheses appear in Formal/Main\_Results.txt.}
+\newpage
+\topline{INTERPRETATION OF THE FORMAL PROOF}
+\titleline{From stages to switchboards}
+\claim{Coq checks the theorem for the staged relation and checks Lemma~87 for physical boards. The following argument connecting arbitrary stages to Definition~80 is a hand proof.}
+\sub{Induction on a staged application}
+Work up to indexed sharing. Keep a physical witness whose two outputs represent the current endpoints. For every guarded label the demands in these physical outputs agree. If a temporary name represents $k$ roots at a common vertex, read it as $k$ distinct names paired in the same order. In the single-occurrence presentation every such $k$ is one.
+
+\textbf{Physical application.} The constructor supplies a rule, a common context, both boards, proofs of full binding on both sides, and a residual list. The block counts let us select the requisite number of names in each block. The diagonal pairs in the context account for its surviving roots. Assign the selected names to the indicated occurrences. The guard gives the numerical invariant. Conversely a direct indexed step supplies these data after identification of the contexts and enumeration of the pairs.
+
+\textbf{Disjoint sum and renaming.} Add one disjoint representative of the common summand to the physical context on both sides. First rename internally bound labels away from it. Demands increase by the same amount on both sides. The formal sum has precisely the same pointed values and matched roots as this sum. An injection on variables acts on the rule and both boards. These operations preserve full binding and fix guarded labels as required. Newly guarded labels outside its image have zero demand.
+
+\textbf{Restoration.} Make a fresh context sprout for each cut edge. Route its single edge to the assigned root. The budget equates the available multiplicity with the number of cut edges plus the retained multiplicity. Thus even when several edges enter one block they can use distinct names. Bind each removed parameter uniformly to its outside target. Supply that target with the requested residual valence plus the total incoming demand of the parameters assigned to it. The invariant makes this supply common.
+
+Parameters have no roots and the fresh sprouts cannot be targets. No new chain cycles arise. The outside graph contains no removed labels. Freshen old bound labels away from this graph. Lemma~87 combines the two stages, retaining the residual map and leaving every pattern sprout wired (\texttt{FullStage.lemma90\_total}). This discharges the guard.
+
+Restrict the endpoint bisimulation to survivors and relate corresponding outside vertices. Successors cut at a name have matched targets. Successors redirected from a parameter have the same outside target. These pairs cover both outputs and match their roots. Thus the physical outputs represent the displayed drawings, as required.
+\sub{Equations and comparisons}
+For equations use the congruence clauses successively, starting the identity stage with the empty extension. An injection acts on contexts and boards starting from the renamed inputs. This does not assume closure of equations under arbitrary variable renaming.
+
+In a test copy project each extra owner to its original. Deletions redirect to the same parameter or to owners paired by name. Restrict the projection to survivors and add the parameters. This covering bisimulation identifies the test endpoints up to indexed sharing.
+\foot{The guard concerns physical demands. Indexed sharing by itself need only preserve positivity.}
+\end{document}

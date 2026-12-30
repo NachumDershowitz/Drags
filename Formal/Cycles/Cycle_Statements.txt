@@ -1,0 +1,37 @@
+PushoutCycles.walk_append
+     : forall (T : Sharing.graph) (t u v d k : nat),
+       PushoutPaths.walk T t d u -> PushoutPaths.walk T u k v -> PushoutPaths.walk T t (d + k) v
+Closed under the global context
+PushoutCycles.unbounded
+     : forall (T : Sharing.graph) (t : nat),
+       PushoutCycles.sees_cycle T t -> forall n : nat, exists v : nat, PushoutPaths.walk T t n v
+Closed under the global context
+PushoutCycles.mate
+     : forall (l m : list nat) (R : Sharing.relation),
+       List.Forall2 R l m -> forall x : nat, List.In x l -> exists y : nat, List.In y m /\ R x y
+Closed under the global context
+PushoutCycles.trace_walk
+     : forall (T P : Wiring.Drag) (r : nat -> nat),
+       PushoutCycles.represents T P r ->
+       forall t x : nat,
+       Sharing.bisim P P (r t) x ->
+       forall n u : nat,
+       PushoutPaths.walk T t n u ->
+       exists y : nat, PushoutPaths.walk P x n y /\ Sharing.bisim P P (r u) y
+Closed under the global context
+PushoutCycles.reachable_cycle_obstruction
+     : forall (ar : nat -> nat) (K A B : Sharing.graph) (a b : Category.cmap) 
+         (x : nat) (H : Sharing.graph) (r s : Category.cmap) (T : Sharing.graph) 
+         (t : nat),
+       Sharing.graph_ok A ->
+       Sharing.graph_ok B ->
+       Sharing.live A x ->
+       PushoutPaths.exposed ar K A B a b x H r s ->
+       PushoutCycles.sees_cycle T t ->
+       (forall (P : Sharing.graph) (p q : Category.cmap),
+        PushoutPaths.cocone ar K A B a b P p q ->
+        exists c : nat -> nat,
+          PushoutCycles.represents T P c /\ Sharing.bisim P P (c t) (Category.cv p x)) ->
+       ~
+       (exists (P : Sharing.graph) (p q : Category.cmap), PushoutPaths.weak_pushout ar K A B a b P p q)
+Closed under the global context

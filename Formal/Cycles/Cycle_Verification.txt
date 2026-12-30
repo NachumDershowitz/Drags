@@ -1,0 +1,10 @@
+Drag Rewriting  |  Reachable cycles
+The Coq Proof Assistant, version 8.20.1
+compiled with OCaml 5.3.0
+PASS  Wiring.v  SHA256 6a32ee393c35f5c981f0242dd47d8d057779d0349755b7d83058eb8f6565e903
+PASS  Sharing.v  SHA256 0c67a8c53656568781f75af76bd9e2027e90d671eac21617dc0b3793d95b0713
+PASS  Category.v  SHA256 a536ea3fa3c4435944c3efbdae5cd1e2c99b934525491ed0a4b1d1a44da2ee36
+PASS  PushoutPaths.v  SHA256 09e4a500f3df2a9632f3ad56250c8c5e52a600d3d48ed844f3a87616e3ef6778
+PASS  PushoutCycles.v  SHA256 a3f036adfeaa5685b2cbe3d2679f09677885ff4a522a18e3570ad0ac5b8a1418
+PASS  5 named proofs closed under the global context.
+PASS  coqchk exit code 0

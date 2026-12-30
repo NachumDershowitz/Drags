@@ -1,0 +1,6 @@
+     = CoconeOnly 2
+     : outcome
+     = ColimitOfSize 4
+     : outcome
+Closed under the global context
+

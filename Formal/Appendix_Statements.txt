@@ -1,0 +1,1765 @@
+CategoryPlus.obj_pts
+     : forall (ar : nat -> nat) (l : list nat) (a : nat -> nat),
+       List.NoDup l -> Category.object ar (CategoryPlus.pts l a)
+Closed under the global context
+
+CategoryPlus.pin_pts
+     : forall (l : list nat) (a : nat -> nat) (j : Category.pin),
+       Category.valid (CategoryPlus.pts l a) j <->
+       (exists x : nat, List.In x l /\ j = Category.Iroot x 0)
+Closed under the global context
+
+CategoryPlus.pin_pts_head
+     : forall (l : list nat) (a : nat -> nat) (j : Category.pin),
+       Category.valid (CategoryPlus.pts l a) j ->
+       List.In (Category.head (CategoryPlus.pts l a) j) l /\
+       j = Category.Iroot (Category.head (CategoryPlus.pts l a) j) 0
+Closed under the global context
+
+CategoryPlus.unitSame
+     : forall G : Sharing.graph,
+       CategoryPlus.Com G Category.unitmap Category.unitmap Category.unitmap Category.unitmap
+Closed under the global context
+
+CategoryPlus.same_id
+     : forall (G : Sharing.graph) (f : Category.cmap), Category.same G f f
+Closed under the global context
+
+CategoryPlus.Sarr
+     : forall (l : list nat) (H : Sharing.graph) (f : Category.cmap),
+       (forall x : nat,
+        List.In x l ->
+        Category.valid H (Category.ci f (Category.Iroot x 0)) /\
+        Category.head H (Category.ci f (Category.Iroot x 0)) = Category.cv f x) ->
+       (forall x y : nat,
+        List.In x l -> List.In y l -> Sharing.bisim H H (Category.cv f x) (Category.cv f y)) ->
+       Category.arrow (CategoryPlus.Spts l) H f
+Closed under the global context
+
+CategoryPlus.Sinc
+     : forall l m : list nat,
+       List.incl l m -> Category.arrow (CategoryPlus.Spts l) (CategoryPlus.Spts m) Category.unitmap
+Closed under the global context
+
+CategoryPlus.Srestriction
+     : forall (G : Sharing.graph) (f : Category.cmap) (m : list nat),
+       Sharing.graph_ok G ->
+       Category.arrow G (CategoryPlus.Spts m) f ->
+       forall l : list nat,
+       (forall x : nat, Sharing.live G x -> List.In (Category.cv f x) l) ->
+       Category.arrow G (CategoryPlus.Spts l) f
+Closed under the global context
+
+CategoryPlus.Spull
+     : forall (ar : nat -> nat) (l m n o : list nat),
+       List.incl m o ->
+       List.incl n o ->
+       (forall x : nat, List.In x l <-> List.In x m /\ List.In x n) ->
+       CategoryPlus.PB ar (CategoryPlus.Spts l) (CategoryPlus.Spts m) (CategoryPlus.Spts n)
+         (CategoryPlus.Spts o) Category.unitmap Category.unitmap Category.unitmap Category.unitmap
+Closed under the global context
+
+CategoryPlus.Spres
+     : forall l m : list nat,
+       List.incl l m ->
+       Category.preserving (CategoryPlus.Spts l) (CategoryPlus.Spts m) Category.unitmap
+Closed under the global context
+
+CategoryPlus.first_regular
+     : forall (ar : nat -> nat) (l : list nat),
+       List.NoDup l ->
+       List.In 0 l ->
+       CategoryPlus.RegMono ar (CategoryPlus.Spts (0 :: nil)) (CategoryPlus.Spts l) Category.unitmap
+Closed under the global context
+
+CategoryPlus.Sglue
+     : forall (ar : nat -> nat) (l m n o : list nat) (z : nat),
+       (forall x : nat, List.In x l <-> List.In x m /\ List.In x n) ->
+       (forall x : nat, List.In x o <-> List.In x m \/ List.In x n) ->
+       List.In z l ->
+       CategoryPlus.PO ar (CategoryPlus.Spts l) (CategoryPlus.Spts m) (CategoryPlus.Spts n)
+         (CategoryPlus.Spts o) Category.unitmap Category.unitmap Category.unitmap Category.unitmap
+Closed under the global context
+
+CategoryPlus.singleton_apart
+     : forall x : nat,
+       List.In x (1 :: 2 :: nil) ->
+       Category.arrow (CategoryPlus.Spts (x :: nil)) CategoryPlus.apart Category.unitmap
+Closed under the global context
+
+CategoryPlus.cannot_merge
+     : ~
+       (exists h : Category.cmap,
+          Category.arrow (CategoryPlus.Spts (1 :: 2 :: nil)) CategoryPlus.apart h /\
+          Category.same (CategoryPlus.Spts (1 :: nil)) (Category.comp h Category.unitmap)
+            Category.unitmap /\
+          Category.same (CategoryPlus.Spts (2 :: nil)) (Category.comp h Category.unitmap)
+            Category.unitmap)
+Closed under the global context
+
+CategoryPlus.regular_failure
+     : forall ar : nat -> nat, ~ CategoryPlus.StableWeak ar
+Closed under the global context
+
+CategoryPlusColimit.locate_back
+     : forall (j : Category.pin) (l : list Category.pin),
+       List.In j l ->
+       CategoryPlusColimit.locate j l < length l /\
+       List.nth (CategoryPlusColimit.locate j l) l CategoryPlusColimit.missing = j
+Closed under the global context
+
+CategoryPlusColimit.locate_index
+     : forall (i : nat) (l : list Category.pin),
+       List.NoDup l ->
+       i < length l -> CategoryPlusColimit.locate (List.nth i l CategoryPlusColimit.missing) l = i
+Closed under the global context
+
+CategoryPlusColimit.obj_good
+     : forall (ar : nat -> nat) (D : Sharing.graph), Category.object ar D -> Wiring.Good ar D
+Closed under the global context
+
+CategoryPlusColimit.is_seed
+     : forall (J : list nat) (A : nat -> Sharing.graph) (f : CategoryPlusColimit.family) (x : nat),
+       List.In x (CategoryPlusColimit.seeds J A f) <->
+       (exists i y : nat, List.In i J /\ Sharing.live (A i) y /\ Category.cv (f i) y = x)
+Closed under the global context
+
+CategoryPlusColimit.is_hit
+     : forall (J : list nat) (A : nat -> Sharing.graph) (f : CategoryPlusColimit.family)
+         (x : Category.pin),
+       List.In x (CategoryPlusColimit.hits J A f) <->
+       (exists (i : nat) (j : Category.pin),
+          List.In i J /\ Category.valid (A i) j /\ Category.ci (f i) j = x)
+Closed under the global context
+
+CategoryPlusColimit.seed_live
+     : forall (J : list nat) (A : nat -> Sharing.graph) (P : Sharing.graph)
+         (f : CategoryPlusColimit.family),
+       CategoryPlusColimit.arms J A P f ->
+       List.incl (CategoryPlusColimit.seeds J A f) (Sharing.verts P)
+Closed under the global context
+
+CategoryPlusColimit.hit_valid
+     : forall (J : list nat) (A : nat -> Sharing.graph) (P : Sharing.graph)
+         (f : CategoryPlusColimit.family),
+       CategoryPlusColimit.arms J A P f ->
+       forall j : Category.pin, List.In j (CategoryPlusColimit.hits J A f) -> Category.valid P j
+Closed under the global context
+
+CategoryPlusColimit.all_live
+     : forall (J : list nat) (A : nat -> Sharing.graph) (P : Sharing.graph)
+         (f : CategoryPlusColimit.family) (x : nat),
+       Sharing.graph_ok P ->
+       CategoryPlusColimit.arms J A P f ->
+       Reconstruction.reached P (CategoryPlusColimit.seeds J A f) x -> Sharing.live P x
+Closed under the global context
+
+CategoryPlusColimit.child_vertex
+     : forall (G : Sharing.graph) (u x : nat),
+       Sharing.graph_ok G -> Sharing.live G u -> List.In x (Sharing.args G u) -> Category.internal G u
+Closed under the global context
+
+CategoryPlusColimit.on_children
+     : forall (P H : Sharing.graph) (m n : Category.cmap),
+       Sharing.graph_ok P ->
+       Category.arrow P H m ->
+       Category.arrow P H n ->
+       forall u x : nat,
+       Sharing.live P u ->
+       List.In x (Sharing.args P u) ->
+       Category.cv m u = Category.cv n u -> Category.cv m x = Category.cv n x
+Closed under the global context
+
+CategoryPlusColimit.generated_joint_epi
+     : forall (J : list nat) (A : nat -> Sharing.graph) (P : Sharing.graph)
+         (f : CategoryPlusColimit.family),
+       Sharing.graph_ok P ->
+       CategoryPlusColimit.arms J A P f ->
+       CategoryPlusColimit.generated J A P f ->
+       forall (H : Sharing.graph) (m n : Category.cmap),
+       Category.arrow P H m ->
+       Category.arrow P H n ->
+       (forall i : nat,
+        List.In i J -> Category.same (A i) (Category.comp m (f i)) (Category.comp n (f i))) ->
+       Category.same P m n
+Closed under the global context
+
+CategoryPlusColimit.gen_colim
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph)
+         (D : nat -> nat -> Category.cmap -> Prop) (P : Sharing.graph) (f : CategoryPlusColimit.family),
+       CategoryPlusColimit.weak ar J A D P f ->
+       CategoryPlusColimit.generated J A P f -> CategoryPlusColimit.colim ar J A D P f
+Closed under the global context
+
+CategoryPlusColimit.receipt_spec
+     : forall (J : list nat) (A : nat -> Sharing.graph) (P : Sharing.graph)
+         (f : CategoryPlusColimit.family) (keep : nat -> bool) (x : nat) (j : Category.pin),
+       List.In j (CategoryPlusColimit.receipts J A P f keep x) <->
+       List.In j (CategoryPlusColimit.hits J A f) /\
+       CategoryPlusColimit.natural_edge keep j = false /\ Category.head P j = x
+Closed under the global context
+
+CategoryPlusColimit.sub_live
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph)
+         (D : nat -> nat -> Category.cmap -> Prop) (P : Sharing.graph) (f : CategoryPlusColimit.family)
+         (keep : nat -> bool),
+       CategoryPlusColimit.cone ar J A D P f ->
+       (forall x : nat, keep x = true <-> Reconstruction.reached P (CategoryPlusColimit.seeds J A f) x) ->
+       forall x : nat,
+       Sharing.live (CategoryPlusColimit.subgraph J A P f keep) x <->
+       Reconstruction.reached P (CategoryPlusColimit.seeds J A f) x
+Closed under the global context
+
+CategoryPlusColimit.old_live
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph)
+         (D : nat -> nat -> Category.cmap -> Prop) (P : Sharing.graph) (f : CategoryPlusColimit.family)
+         (keep : nat -> bool),
+       CategoryPlusColimit.cone ar J A D P f ->
+       (forall x : nat, keep x = true <-> Reconstruction.reached P (CategoryPlusColimit.seeds J A f) x) ->
+       forall x : nat, Sharing.live (CategoryPlusColimit.subgraph J A P f keep) x -> Sharing.live P x
+Closed under the global context
+
+CategoryPlusColimit.sub_closed
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph)
+         (D : nat -> nat -> Category.cmap -> Prop) (P : Sharing.graph) (f : CategoryPlusColimit.family)
+         (keep : nat -> bool),
+       CategoryPlusColimit.cone ar J A D P f ->
+       (forall x : nat, keep x = true <-> Reconstruction.reached P (CategoryPlusColimit.seeds J A f) x) ->
+       forall u x : nat,
+       Sharing.live (CategoryPlusColimit.subgraph J A P f keep) u ->
+       List.In x (Sharing.args P u) -> Sharing.live (CategoryPlusColimit.subgraph J A P f keep) x
+Closed under the global context
+
+CategoryPlusColimit.sub_good
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph)
+         (D : nat -> nat -> Category.cmap -> Prop) (P : Sharing.graph) (f : CategoryPlusColimit.family)
+         (keep : nat -> bool),
+       CategoryPlusColimit.cone ar J A D P f ->
+       (forall x : nat, keep x = true <-> Reconstruction.reached P (CategoryPlusColimit.seeds J A f) x) ->
+       Sharing.graph_ok (CategoryPlusColimit.subgraph J A P f keep)
+Closed under the global context
+
+CategoryPlusColimit.hits_head
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph)
+         (D : nat -> nat -> Category.cmap -> Prop),
+       (forall i : nat, List.In i J -> Category.object ar (A i)) ->
+       forall (P : Sharing.graph) (f : CategoryPlusColimit.family) (keep : nat -> bool),
+       CategoryPlusColimit.cone ar J A D P f ->
+       (forall x : nat, keep x = true <-> Reconstruction.reached P (CategoryPlusColimit.seeds J A f) x) ->
+       forall j : Category.pin,
+       List.In j (CategoryPlusColimit.hits J A f) ->
+       Sharing.live (CategoryPlusColimit.subgraph J A P f keep) (Category.head P j)
+Closed under the global context
+
+CategoryPlusColimit.import_spec
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph)
+         (D : nat -> nat -> Category.cmap -> Prop),
+       (forall i : nat, List.In i J -> Category.object ar (A i)) ->
+       forall (P : Sharing.graph) (f : CategoryPlusColimit.family) (keep : nat -> bool),
+       CategoryPlusColimit.cone ar J A D P f ->
+       (forall x : nat, keep x = true <-> Reconstruction.reached P (CategoryPlusColimit.seeds J A f) x) ->
+       forall j : Category.pin,
+       List.In j (CategoryPlusColimit.hits J A f) ->
+       Category.valid (CategoryPlusColimit.subgraph J A P f keep)
+         (CategoryPlusColimit.import_pin J A P f keep j) /\
+       Category.head (CategoryPlusColimit.subgraph J A P f keep)
+         (CategoryPlusColimit.import_pin J A P f keep j) = Category.head P j /\
+       CategoryPlusColimit.export_pin J A P f keep (CategoryPlusColimit.import_pin J A P f keep j) = j
+Closed under the global context
+
+CategoryPlusColimit.export_spec
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph)
+         (D : nat -> nat -> Category.cmap -> Prop) (P : Sharing.graph) (f : CategoryPlusColimit.family)
+         (keep : nat -> bool),
+       CategoryPlusColimit.cone ar J A D P f ->
+       (forall x : nat, keep x = true <-> Reconstruction.reached P (CategoryPlusColimit.seeds J A f) x) ->
+       forall j : Category.pin,
+       Category.valid (CategoryPlusColimit.subgraph J A P f keep) j ->
+       Category.valid P (CategoryPlusColimit.export_pin J A P f keep j) /\
+       Category.head P (CategoryPlusColimit.export_pin J A P f keep j) =
+       Category.head (CategoryPlusColimit.subgraph J A P f keep) j /\
+       CategoryPlusColimit.import_pin J A P f keep (CategoryPlusColimit.export_pin J A P f keep j) = j
+Closed under the global context
+
+CategoryPlusColimit.insert_arrow
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph)
+         (D : nat -> nat -> Category.cmap -> Prop) (P : Sharing.graph) (f : CategoryPlusColimit.family)
+         (keep : nat -> bool),
+       CategoryPlusColimit.cone ar J A D P f ->
+       (forall x : nat, keep x = true <-> Reconstruction.reached P (CategoryPlusColimit.seeds J A f) x) ->
+       Category.arrow (CategoryPlusColimit.subgraph J A P f keep) P
+         (CategoryPlusColimit.insert J A P f keep)
+Closed under the global context
+
+CategoryPlusColimit.insert_strict
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph)
+         (D : nat -> nat -> Category.cmap -> Prop) (P : Sharing.graph) (f : CategoryPlusColimit.family)
+         (keep : nat -> bool),
+       CategoryPlusColimit.cone ar J A D P f ->
+       (forall x : nat, keep x = true <-> Reconstruction.reached P (CategoryPlusColimit.seeds J A f) x) ->
+       Category.strict (CategoryPlusColimit.subgraph J A P f keep)
+         (CategoryPlusColimit.insert J A P f keep)
+Closed under the global context
+
+CategoryPlusColimit.sub_bisim
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph)
+         (D : nat -> nat -> Category.cmap -> Prop) (P : Sharing.graph) (f : CategoryPlusColimit.family)
+         (keep : nat -> bool),
+       CategoryPlusColimit.cone ar J A D P f ->
+       (forall x : nat, keep x = true <-> Reconstruction.reached P (CategoryPlusColimit.seeds J A f) x) ->
+       forall x y : nat,
+       Sharing.live (CategoryPlusColimit.subgraph J A P f keep) x ->
+       Sharing.live (CategoryPlusColimit.subgraph J A P f keep) y ->
+       Sharing.bisim P P x y ->
+       Sharing.bisim (CategoryPlusColimit.subgraph J A P f keep)
+         (CategoryPlusColimit.subgraph J A P f keep) x y
+Closed under the global context
+
+CategoryPlusColimit.source_live
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph)
+         (D : nat -> nat -> Category.cmap -> Prop) (P : Sharing.graph) (f : CategoryPlusColimit.family)
+         (keep : nat -> bool),
+       CategoryPlusColimit.cone ar J A D P f ->
+       (forall x : nat, keep x = true <-> Reconstruction.reached P (CategoryPlusColimit.seeds J A f) x) ->
+       forall i : nat,
+       List.In i J ->
+       forall x : nat,
+       Sharing.live (A i) x ->
+       Sharing.live (CategoryPlusColimit.subgraph J A P f keep) (Category.cv (f i) x)
+Closed under the global context
+
+CategoryPlusColimit.source_pin
+     : forall (J : list nat) (A : nat -> Sharing.graph) (f : CategoryPlusColimit.family) (i : nat),
+       List.In i J ->
+       forall j : Category.pin,
+       Category.valid (A i) j -> List.In (Category.ci (f i) j) (CategoryPlusColimit.hits J A f)
+Closed under the global context
+
+CategoryPlusColimit.restrict_arms
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph)
+         (D : nat -> nat -> Category.cmap -> Prop),
+       (forall i : nat, List.In i J -> Category.object ar (A i)) ->
+       forall (P : Sharing.graph) (f : CategoryPlusColimit.family) (keep : nat -> bool),
+       CategoryPlusColimit.cone ar J A D P f ->
+       (forall x : nat, keep x = true <-> Reconstruction.reached P (CategoryPlusColimit.seeds J A f) x) ->
+       CategoryPlusColimit.arms J A (CategoryPlusColimit.subgraph J A P f keep)
+         (CategoryPlusColimit.restricted J A P f keep)
+Closed under the global context
+
+CategoryPlusColimit.sub_object
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph)
+         (D : nat -> nat -> Category.cmap -> Prop),
+       (forall i : nat, List.In i J -> Category.object ar (A i)) ->
+       forall (P : Sharing.graph) (f : CategoryPlusColimit.family) (keep : nat -> bool),
+       CategoryPlusColimit.cone ar J A D P f ->
+       (forall x : nat, keep x = true <-> Reconstruction.reached P (CategoryPlusColimit.seeds J A f) x) ->
+       Category.object ar (CategoryPlusColimit.subgraph J A P f keep)
+Closed under the global context
+
+CategoryPlusColimit.restrict_cone
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph)
+         (D : nat -> nat -> Category.cmap -> Prop),
+       (forall i : nat, List.In i J -> Category.object ar (A i)) ->
+       forall (P : Sharing.graph) (f : CategoryPlusColimit.family) (keep : nat -> bool),
+       CategoryPlusColimit.cone ar J A D P f ->
+       (forall x : nat, keep x = true <-> Reconstruction.reached P (CategoryPlusColimit.seeds J A f) x) ->
+       CategoryPlusColimit.cone ar J A D (CategoryPlusColimit.subgraph J A P f keep)
+         (CategoryPlusColimit.restricted J A P f keep)
+Closed under the global context
+
+CategoryPlusColimit.insert_med
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph)
+         (D : nat -> nat -> Category.cmap -> Prop),
+       (forall i : nat, List.In i J -> Category.object ar (A i)) ->
+       forall (P : Sharing.graph) (f : CategoryPlusColimit.family) (keep : nat -> bool),
+       CategoryPlusColimit.cone ar J A D P f ->
+       (forall x : nat, keep x = true <-> Reconstruction.reached P (CategoryPlusColimit.seeds J A f) x) ->
+       CategoryPlusColimit.med J A (CategoryPlusColimit.subgraph J A P f keep)
+         (CategoryPlusColimit.restricted J A P f keep) P f (CategoryPlusColimit.insert J A P f keep)
+Closed under the global context
+
+CategoryPlusColimit.restrict_generated
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph)
+         (D : nat -> nat -> Category.cmap -> Prop) (P : Sharing.graph) (f : CategoryPlusColimit.family)
+         (keep : nat -> bool),
+       CategoryPlusColimit.cone ar J A D P f ->
+       (forall x : nat, keep x = true <-> Reconstruction.reached P (CategoryPlusColimit.seeds J A f) x) ->
+       CategoryPlusColimit.generated J A (CategoryPlusColimit.subgraph J A P f keep)
+         (CategoryPlusColimit.restricted J A P f keep)
+Closed under the global context
+
+CategoryPlusColimit.restrict_colim
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph)
+         (D : nat -> nat -> Category.cmap -> Prop),
+       (forall i : nat, List.In i J -> Category.object ar (A i)) ->
+       forall (P : Sharing.graph) (f : CategoryPlusColimit.family) (keep : nat -> bool),
+       CategoryPlusColimit.cone ar J A D P f ->
+       (forall x : nat, keep x = true <-> Reconstruction.reached P (CategoryPlusColimit.seeds J A f) x) ->
+       CategoryPlusColimit.weak ar J A D P f ->
+       CategoryPlusColimit.colim ar J A D (CategoryPlusColimit.subgraph J A P f keep)
+         (CategoryPlusColimit.restricted J A P f keep)
+Closed under the global context
+
+CategoryPlusColimit.restrict_retract
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph)
+         (D : nat -> nat -> Category.cmap -> Prop),
+       (forall i : nat, List.In i J -> Category.object ar (A i)) ->
+       forall (P : Sharing.graph) (f : CategoryPlusColimit.family) (keep : nat -> bool),
+       CategoryPlusColimit.cone ar J A D P f ->
+       (forall x : nat, keep x = true <-> Reconstruction.reached P (CategoryPlusColimit.seeds J A f) x) ->
+       CategoryPlusColimit.weak ar J A D P f ->
+       exists r : Category.cmap,
+         CategoryPlusColimit.med J A P f (CategoryPlusColimit.subgraph J A P f keep)
+           (CategoryPlusColimit.restricted J A P f keep) r /\
+         Category.same (CategoryPlusColimit.subgraph J A P f keep)
+           (Category.comp r (CategoryPlusColimit.insert J A P f keep)) Category.unitmap
+Closed under the global context
+
+CategoryPlusColimit.colim_generation
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph)
+         (D : nat -> nat -> Category.cmap -> Prop),
+       (forall i : nat, List.In i J -> Category.object ar (A i)) ->
+       forall (P : Sharing.graph) (f : CategoryPlusColimit.family) (keep : nat -> bool),
+       CategoryPlusColimit.cone ar J A D P f ->
+       (forall x : nat, keep x = true <-> Reconstruction.reached P (CategoryPlusColimit.seeds J A f) x) ->
+       CategoryPlusColimit.colim ar J A D P f -> CategoryPlusColimit.generated J A P f
+Closed under the global context
+
+CategoryPlusColimit.canonical_retract
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph)
+         (D : nat -> nat -> Category.cmap -> Prop),
+       (forall i : nat, List.In i J -> Category.object ar (A i)) ->
+       forall (P : Sharing.graph) (f : CategoryPlusColimit.family),
+       CategoryPlusColimit.weak ar J A D P f ->
+       exists (S : Sharing.graph) (g : CategoryPlusColimit.family) (e r : Category.cmap),
+         CategoryPlusColimit.colim ar J A D S g /\
+         CategoryPlusColimit.generated J A S g /\
+         CategoryPlusColimit.med J A S g P f e /\
+         Category.strict S e /\
+         CategoryPlusColimit.med J A P f S g r /\
+         Category.same S (Category.comp r e) Category.unitmap /\
+         (forall x : nat,
+          Sharing.live S x <-> Reconstruction.reached P (CategoryPlusColimit.seeds J A f) x) /\
+         (forall x : nat, Sharing.live S x -> Category.cv e x = x)
+Closed under the global context
+
+CategoryPlusColimit.colimit_iff_generated
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph)
+         (D : nat -> nat -> Category.cmap -> Prop),
+       (forall i : nat, List.In i J -> Category.object ar (A i)) ->
+       forall (P : Sharing.graph) (f : CategoryPlusColimit.family),
+       CategoryPlusColimit.colim ar J A D P f <->
+       CategoryPlusColimit.weak ar J A D P f /\ CategoryPlusColimit.generated J A P f
+Closed under the global context
+
+CategoryPlusColimit.weak_iff_strong
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph)
+         (D : nat -> nat -> Category.cmap -> Prop),
+       (forall i : nat, List.In i J -> Category.object ar (A i)) ->
+       (exists (P : Sharing.graph) (f : CategoryPlusColimit.family),
+          CategoryPlusColimit.weak ar J A D P f) <->
+       (exists (S : Sharing.graph) (g : CategoryPlusColimit.family),
+          CategoryPlusColimit.colim ar J A D S g)
+Closed under the global context
+
+CategoryPlusCycle.splicing
+     : forall (T : Sharing.graph) (x t u d n : nat),
+       PushoutPaths.walk T x d t -> PushoutPaths.walk T t n u -> PushoutPaths.walk T x (d + n) u
+Closed under the global context
+
+CategoryPlusCycle.every_length
+     : forall (T : Sharing.graph) (x : nat),
+       CategoryPlusCycle.class_cycle T x -> forall n : nat, exists y : nat, PushoutPaths.walk T x n y
+Closed under the global context
+
+CategoryPlusCycle.follow
+     : forall (T : Wiring.Drag) (G : Sharing.graph) (R : Sharing.relation),
+       CategoryPlusCycle.paths_into T G R ->
+       forall u x n v : nat,
+       R u x -> PushoutPaths.walk T u n v -> exists y : nat, PushoutPaths.walk G x n y /\ R v y
+Closed under the global context
+
+CategoryPlusCycle.paired_member
+     : forall (R : Sharing.relation) (l k : list nat),
+       List.Forall2 R l k -> forall u : nat, List.In u l -> exists v : nat, List.In v k /\ R u v
+Closed under the global context
+
+CategoryPlusCycle.representative_paths
+     : forall (T G : Wiring.Drag) (r : nat -> nat),
+       CategoryPlusCycle.representatives T G r ->
+       CategoryPlusCycle.paths_into T G (fun u x : nat => Sharing.bisim G G (r u) x)
+Closed under the global context
+
+CategoryPlusCycle.lift_cone
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph)
+         (D : nat -> nat -> Category.cmap -> Prop),
+       (forall i : nat, List.In i J -> Category.object ar (A i)) ->
+       forall (i x : nat) (H : Sharing.graph) (g : CategoryPlusColimit.family),
+       CategoryPlusCycle.separated ar J A D i x H g ->
+       forall n : nat,
+       CategoryPlusColimit.cone ar J A D (PushoutPaths.lifted H (Category.cv (g i) x) n)
+         (fun j : nat => Category.comp (PushoutPaths.embed H (Category.cv (g i) x)) (g j))
+Closed under the global context
+
+CategoryPlusCycle.diagram_walk_bound
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph)
+         (D : nat -> nat -> Category.cmap -> Prop),
+       (forall i : nat, List.In i J -> Category.object ar (A i)) ->
+       forall i x : nat,
+       List.In i J ->
+       Sharing.live (A i) x ->
+       forall (H : Sharing.graph) (g : CategoryPlusColimit.family),
+       CategoryPlusCycle.separated ar J A D i x H g ->
+       forall (P : Sharing.graph) (f : CategoryPlusColimit.family),
+       CategoryPlusColimit.weak ar J A D P f ->
+       forall n v : nat,
+       PushoutPaths.walk P (Category.cv (f i) x) n v -> S n <= length (Sharing.verts P)
+Closed under the global context
+
+CategoryPlusCycle.diagram_cycle_obstruction
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph)
+         (D : nat -> nat -> Category.cmap -> Prop),
+       (forall i : nat, List.In i J -> Category.object ar (A i)) ->
+       forall i x : nat,
+       List.In i J ->
+       Sharing.live (A i) x ->
+       forall (H : Sharing.graph) (g : CategoryPlusColimit.family),
+       CategoryPlusCycle.separated ar J A D i x H g ->
+       forall (T : Sharing.graph) (t : nat),
+       CategoryPlusCycle.class_cycle T t ->
+       (forall (P : Sharing.graph) (f : CategoryPlusColimit.family),
+        CategoryPlusColimit.cone ar J A D P f ->
+        exists R : Sharing.relation, CategoryPlusCycle.paths_into T P R /\ R t (Category.cv (f i) x)) ->
+       ~
+       (exists (P : Sharing.graph) (f : CategoryPlusColimit.family),
+          CategoryPlusColimit.weak ar J A D P f)
+Closed under the global context
+
+CategoryPlusCycle.diagram_representative_obstruction
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph)
+         (D : nat -> nat -> Category.cmap -> Prop),
+       (forall i : nat, List.In i J -> Category.object ar (A i)) ->
+       forall i x : nat,
+       List.In i J ->
+       Sharing.live (A i) x ->
+       forall (H : Sharing.graph) (g : CategoryPlusColimit.family),
+       CategoryPlusCycle.separated ar J A D i x H g ->
+       forall (T : Sharing.graph) (t : nat),
+       CategoryPlusCycle.class_cycle T t ->
+       (forall (P : Sharing.graph) (f : CategoryPlusColimit.family),
+        CategoryPlusColimit.cone ar J A D P f ->
+        exists r : nat -> nat,
+          CategoryPlusCycle.representatives T P r /\ Sharing.bisim P P (r t) (Category.cv (f i) x)) ->
+       ~
+       (exists (P : Sharing.graph) (f : CategoryPlusColimit.family),
+          CategoryPlusColimit.weak ar J A D P f)
+Closed under the global context
+
+CategoryPlusEpi.starts_in
+     : forall (J : list nat) (A : nat -> Sharing.graph) (P : Sharing.graph)
+         (f : CategoryPlusColimit.family),
+       CategoryPlusColimit.arms J A P f -> List.incl (CategoryPlusEpi.starts J A f) (Sharing.verts P)
+Closed under the global context
+
+CategoryPlusEpi.starts_live
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph) (P : Sharing.graph)
+         (f : CategoryPlusColimit.family),
+       Category.object ar P ->
+       CategoryPlusColimit.arms J A P f ->
+       forall x : nat, Reconstruction.reached P (CategoryPlusEpi.starts J A f) x -> Sharing.live P x
+Closed under the global context
+
+CategoryPlusEpi.determined_jointly_epic
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph) (P : Sharing.graph)
+         (f : CategoryPlusColimit.family),
+       Category.object ar P ->
+       CategoryPlusColimit.arms J A P f ->
+       CategoryPlusEpi.determines J A P f -> CategoryPlusEpi.jointly_epic ar J A P f
+Closed under the global context
+
+CategoryPlusEpi.view_live
+     : forall (P : Sharing.graph) (keep : nat -> bool) (x : nat),
+       Sharing.live (CategoryPlusEpi.twin P keep) x -> Sharing.live P (PushoutPaths.base x)
+Closed under the global context
+
+CategoryPlusEpi.at_copy
+     : forall (P : Sharing.graph) (keep : nat -> bool) (c x : nat),
+       c <= 1 ->
+       Sharing.live P x -> Sharing.live (CategoryPlusEpi.twin P keep) (CategoryPlusEpi.copy keep c x)
+Closed under the global context
+
+CategoryPlusEpi.level_le
+     : forall (P : Sharing.graph) (keep : nat -> bool) (x : nat),
+       Sharing.live (CategoryPlusEpi.twin P keep) x -> PushoutPaths.level x <= 1
+Closed under the global context
+
+CategoryPlusEpi.twin_object
+     : forall (ar : nat -> nat) (P : Sharing.graph),
+       Category.object ar P ->
+       forall keep : nat -> bool, Category.object ar (CategoryPlusEpi.twin P keep)
+Closed under the global context
+
+CategoryPlusEpi.at_copy_lbl
+     : forall (P : Sharing.graph) (keep : nat -> bool) (c x : nat),
+       Sharing.label (CategoryPlusEpi.twin P keep) (CategoryPlusEpi.copy keep c x) = Sharing.label P x
+Closed under the global context
+
+CategoryPlusEpi.at_copy_args
+     : forall (J : list nat) (A : nat -> Sharing.graph) (P : Sharing.graph)
+         (f : CategoryPlusColimit.family) (keep : nat -> bool),
+       (forall x : nat, keep x = true <-> Reconstruction.reached P (CategoryPlusEpi.starts J A f) x) ->
+       forall c x : nat,
+       Sharing.live P x ->
+       Sharing.args (CategoryPlusEpi.twin P keep) (CategoryPlusEpi.copy keep c x) =
+       List.map (CategoryPlusEpi.copy keep c) (Sharing.args P x)
+Closed under the global context
+
+CategoryPlusEpi.clone_arrow
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph) (P : Sharing.graph)
+         (f : CategoryPlusColimit.family),
+       Category.object ar P ->
+       forall keep : nat -> bool,
+       (forall x : nat, keep x = true <-> Reconstruction.reached P (CategoryPlusEpi.starts J A f) x) ->
+       forall c : nat,
+       c <= 1 -> Category.arrow P (CategoryPlusEpi.twin P keep) (CategoryPlusEpi.clone J A f keep c)
+Closed under the global context
+
+CategoryPlusEpi.clone_agree
+     : forall (J : list nat) (A : nat -> Sharing.graph) (P : Sharing.graph)
+         (f : CategoryPlusColimit.family) (keep : nat -> bool),
+       (forall x : nat, keep x = true <-> Reconstruction.reached P (CategoryPlusEpi.starts J A f) x) ->
+       forall i : nat,
+       List.In i J ->
+       Category.same (A i) (Category.comp (CategoryPlusEpi.clone J A f keep 0) (f i))
+         (Category.comp (CategoryPlusEpi.clone J A f keep 1) (f i))
+Closed under the global context
+
+CategoryPlusEpi.twin_separates
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph) (P : Sharing.graph)
+         (f : CategoryPlusColimit.family),
+       Category.object ar P ->
+       forall keep : nat -> bool,
+       (forall x : nat, keep x = true <-> Reconstruction.reached P (CategoryPlusEpi.starts J A f) x) ->
+       CategoryPlusEpi.jointly_epic ar J A P f -> CategoryPlusEpi.determines J A P f
+Closed under the global context
+
+CategoryPlusEpi.joint_epimorphism_iff
+     : forall (ar : nat -> nat) (J : list nat) (A : nat -> Sharing.graph) (P : Sharing.graph)
+         (f : CategoryPlusColimit.family),
+       Category.object ar P ->
+       CategoryPlusColimit.arms J A P f ->
+       CategoryPlusEpi.jointly_epic ar J A P f <-> CategoryPlusEpi.determines J A P f
+Closed under the global context
+
+CategoryPlusEpi.epimorphism_iff
+     : forall (ar : nat -> nat) (D G : Sharing.graph) (f : Category.cmap),
+       Category.object ar G ->
+       Category.arrow D G f ->
+       CategoryPlusEpi.epi ar D G f <->
+       (forall x : nat, Sharing.live G x -> Reconstruction.reached G (CategoryPlusEpi.start D f) x) /\
+       (forall x j : nat,
+        Category.valid G (Category.Iroot x j) ->
+        exists p : Category.pin,
+          Category.valid D p /\ Category.is_root p /\ Category.ci f p = Category.Iroot x j)
+Closed under the global context
+
+RootCompare.one_cover
+     : forall D E : Wiring.Drag,
+       List.forallb (fun x : nat => List.existsb (Sharing.compare_vertices D E x) (Sharing.verts E))
+         (Sharing.verts D) = true <->
+       (forall x : nat, Sharing.live D x -> exists y : nat, Sharing.bisim D E x y)
+Closed under the global context
+
+RootCompare.same_values_spec
+     : forall D E : Wiring.Drag, RootCompare.same_values D E = true <-> Sharing.equal_values D E
+Closed under the global context
+
+RootCompare.comparison
+     : forall D E : Sharing.graph,
+       RootCompare.compare_roots D E = true <->
+       RootCompare.balanced D E (OccurrencePairing.owners D) (OccurrencePairing.owners E)
+Closed under the global context
+
+RootCompare.deduct
+     : forall (D : Sharing.graph) (E : Wiring.Drag) (x y : nat) (xs ys zs : list nat),
+       RootCompare.balanced D E (x :: xs) ys ->
+       Permutation.Permutation ys (y :: zs) -> Sharing.bisim D E x y -> RootCompare.balanced D E xs zs
+Closed under the global context
+
+RootCompare.choose_balanced
+     : forall (D : Sharing.graph) (E : Wiring.Drag),
+       Sharing.graph_ok D ->
+       forall xs ys : list nat,
+       (forall x : nat, List.In x xs -> Sharing.live D x) ->
+       RootCompare.balanced D E xs ys ->
+       exists zs : list nat, Permutation.Permutation ys zs /\ List.Forall2 (Sharing.bisim D E) xs zs
+Closed under the global context
+
+RootCompare.plain_spec
+     : forall (D : Sharing.graph) (E : Wiring.Drag),
+       Sharing.graph_ok D -> RootCompare.plain D E = true <-> Sharing.sharing D E
+Closed under the global context
+
+RootCompare.decide_once_spec
+     : forall (A : OccurrenceCalculus.family) (Q : ChurchRosser.Rel Indexed.named),
+       FullCalculus.confluent_at A ->
+       TestUpgradeMain.basis A Q ->
+       FullRewriting.sound A Q ->
+       forall nf : Indexed.named -> Indexed.named,
+       OccurrenceDecision.computes_occurrences (FullCalculus.acting A) (OccurrenceCalculus.instance A)
+         nf ->
+       forall (D E : Sharing.graph) (d : Sharing.graph_ok D) (e : Sharing.graph_ok E),
+       RootCompare.decide_once nf d e = true <->
+       (exists
+          (vs ws : list nat) (l : OccurrencePairing.order_of D vs) (r : OccurrencePairing.order_of E ws),
+          length vs = length ws /\
+          FullCalculus.theory Q (OccurrencePresent.present d l) (OccurrencePresent.present e r))
+Closed under the global context
+
+RootCompare.no_search
+     : forall (A : OccurrenceCalculus.family) (Q : ChurchRosser.Rel Indexed.named),
+       FullCalculus.confluent_at A ->
+       FullCalculus.tests A Q ->
+       FullRewriting.sound A Q ->
+       forall nf : Indexed.named -> Indexed.named,
+       OccurrenceDecision.computes_occurrences (FullCalculus.acting A) (OccurrenceCalculus.instance A)
+         nf ->
+       forall (D E : Sharing.graph) (d : Sharing.graph_ok D) (e : Sharing.graph_ok E),
+       RootCompare.decide_once nf d e = OccurrenceDecision.search_orders nf d e
+Closed under the global context
+
+RootCompare.remove_one
+     : forall (ys : list nat) (y : nat),
+       List.NoDup ys ->
+       List.In y ys ->
+       Permutation.Permutation ys (y :: List.remove PeanoNat.Nat.eq_dec y ys) /\
+       List.NoDup (List.remove PeanoNat.Nat.eq_dec y ys)
+Closed under the global context
+
+RootCompare.sum_factor
+     : forall (l : list nat) (p : nat -> bool) (g : nat -> nat) (k : nat),
+       (forall y : nat, List.In y l -> g y = OccurrencePairing.marked p y * k) ->
+       Wiring.vsum l g = Wiring.vsum l (OccurrencePairing.marked p) * k
+Closed under the global context
+
+RootCompare.sum_some
+     : forall (l : list nat) (g : nat -> nat),
+       Wiring.vsum l g > 0 -> exists y : nat, List.In y l /\ 0 < g y
+Closed under the global context
+
+RootCompare.exhaustive_product
+     : forall (D : Sharing.graph) (E : Wiring.Drag) (xs ys : list nat),
+       List.NoDup ys ->
+       (forall x : nat, List.In x xs -> Sharing.live D x) ->
+       RootCompare.balanced D E xs ys -> RootCompare.enumerate D E xs ys = RootCompare.product D xs
+Closed under the global context
+
+RootCompare.exhaustible
+     : forall (D E : Wiring.Drag) (xs ys : list nat),
+       List.NoDup ys -> 0 < RootCompare.enumerate D E xs ys -> RootCompare.balanced D E xs ys
+Closed under the global context
+
+RootCompare.count_by_classes
+     : forall X Y : Indexed.named,
+       Occurrence89.singles Y ->
+       (if RootCompare.same_values (Indexed.graph_of X) (Indexed.graph_of Y)
+        then
+         RootCompare.enumerate (Indexed.graph_of X) (Indexed.graph_of Y)
+           (OccurrencePairing.owners (Indexed.graph_of X))
+           (OccurrencePairing.owners (Indexed.graph_of Y))
+        else 0) =
+       (if RootCompare.plain (Indexed.graph_of X) (Indexed.graph_of Y)
+        then RootCompare.product (Indexed.graph_of X) (OccurrencePairing.owners (Indexed.graph_of X))
+        else 0)
+Closed under the global context
+
+RootLocal.unique_by_confluence
+     : forall (s : Sig89.signature) (A : OccurrenceCalculus.family),
+       FullSignature.declared_in s A -> FullSignature.confluent_in s A -> RootLocal.unique_closed s A
+Closed under the global context
+
+RootLocal.local_matching
+     : forall (s : Sig89.signature) (A : OccurrenceCalculus.family)
+         (Q : ChurchRosser.Rel Indexed.named),
+       RootLocal.unique_closed s A ->
+       TestUpgradeMain.basis A Q ->
+       FullRewriting.sound A Q ->
+       forall X Y P M : Indexed.named,
+       ChurchRosser.path (FullCalculus.rewrite A) X P ->
+       ChurchRosser.path (FullCalculus.rewrite A) Y M ->
+       RootOrbit.stable A P ->
+       RootOrbit.stable A M ->
+       Sig89.within s (Indexed.graph_of P) ->
+       forall (p q : RootOrbit.perm) (X' Y' : Indexed.named),
+       Indexed.indexed X' (RootOrbit.num p X) ->
+       Indexed.indexed Y' (RootOrbit.num q Y) ->
+       FullCalculus.theory Q X' Y' <-> Indexed.indexed (RootOrbit.num p P) (RootOrbit.num q M)
+Closed under the global context
+
+RootLocal.local_compare
+     : forall (s : Sig89.signature) (A : OccurrenceCalculus.family)
+         (Q : ChurchRosser.Rel Indexed.named),
+       RootLocal.unique_closed s A ->
+       TestUpgradeMain.basis A Q ->
+       FullRewriting.sound A Q ->
+       forall (D E : Sharing.graph) (xs ys : list nat) (d : Sharing.graph_ok D)
+         (e : Sharing.graph_ok E) (L : OccurrencePairing.order_of D xs)
+         (R : OccurrencePairing.order_of E ys) (P M : Indexed.named),
+       ChurchRosser.path (FullCalculus.rewrite A) (OccurrencePresent.present d L) P ->
+       ChurchRosser.path (FullCalculus.rewrite A) (OccurrencePresent.present e R) M ->
+       RootOrbit.stable A P ->
+       RootOrbit.stable A M ->
+       Sig89.within s (Indexed.graph_of P) ->
+       RootCompare.plain (Indexed.graph_of P) (Indexed.graph_of M) = true <->
+       (exists
+          (vs ws : list nat) (l : OccurrencePairing.order_of D vs) (r : OccurrencePairing.order_of E ws),
+          length vs = length ws /\
+          FullCalculus.theory Q (OccurrencePresent.present d l) (OccurrencePresent.present e r))
+Closed under the global context
+
+RootLocal.ranked_compare
+     : forall (ar : nat -> nat) (A : OccurrenceCalculus.family) (Q : ChurchRosser.Rel Indexed.named),
+       FullSignature.declared_in (Sig89.fixed_signature ar) A ->
+       FullSignature.confluent_in (Sig89.fixed_signature ar) A ->
+       TestUpgradeMain.basis A Q ->
+       FullRewriting.sound A Q ->
+       forall (D E : Sharing.graph) (xs ys : list nat) (d : Sharing.graph_ok D)
+         (e : Sharing.graph_ok E) (L : OccurrencePairing.order_of D xs)
+         (R : OccurrencePairing.order_of E ys) (P M : Indexed.named),
+       ChurchRosser.path (FullCalculus.rewrite A) (OccurrencePresent.present d L) P ->
+       ChurchRosser.path (FullCalculus.rewrite A) (OccurrencePresent.present e R) M ->
+       RootOrbit.stable A P ->
+       RootOrbit.stable A M ->
+       Wiring.Good ar D ->
+       RootCompare.plain (Indexed.graph_of P) (Indexed.graph_of M) = true <->
+       (exists
+          (vs ws : list nat) (l : OccurrencePairing.order_of D vs) (r : OccurrencePairing.order_of E ws),
+          length vs = length ws /\
+          FullCalculus.theory Q (OccurrencePresent.present d l) (OccurrencePresent.present e r))
+Closed under the global context
+
+@RootOrbit.resupply
+     : forall f : nat -> nat,
+       OccurrenceCalculus.injection f ->
+       forall (r : Frames.plan) (D : Indexed.named) (zs l : list nat),
+       Reattach.budget r D zs ->
+       OccurrenceNumbers.domain_of l r -> Reattach.budget (OccurrenceNumbers.output_plan l r) D zs
+Closed under the global context
+
+RootOrbit.supply_names
+     : forall (r : Frames.plan) (D X : Indexed.named),
+       Frames.drawn r D X -> OccurrenceNumbers.domain_of (OccurrenceNumbers.all_numbers X) r
+Closed under the global context
+
+@RootOrbit.numbered_provides
+     : forall (f : nat -> nat) (I : OccurrenceCalculus.injection f) (D P : Indexed.named),
+       Protocol.provides D P ->
+       Protocol.provides (OccurrenceNumbers.number I D) (OccurrenceNumbers.number I P)
+Closed under the global context
+
+@RootOrbit.numbered_sum
+     : forall (f : nat -> nat) (I : OccurrenceCalculus.injection f) (D K P : Indexed.named),
+       Protocol.together D K P ->
+       Protocol.together (OccurrenceNumbers.number I D) (OccurrenceNumbers.number I K)
+         (OccurrenceNumbers.number I P)
+Closed under the global context
+
+@RootOrbit.stage_number
+     : forall (f : nat -> nat) (I : OccurrenceCalculus.injection f) (A : OccurrenceCalculus.family)
+         (m : nat -> bool) (L R D E : Indexed.named),
+       FullCalculus.stages A false m L R D E ->
+       FullCalculus.stages A false m L R (OccurrenceNumbers.number I D) (OccurrenceNumbers.number I E)
+Closed under the global context
+
+RootOrbit.num_rename
+     : forall (p : RootOrbit.perm) (X Y : Indexed.named),
+       Indexed.renaming X Y -> Indexed.renaming (RootOrbit.num p X) (RootOrbit.num p Y)
+Closed under the global context
+
+RootOrbit.num_inv
+     : forall (p : RootOrbit.perm) (X : Indexed.named),
+       Indexed.indexed X (RootOrbit.num (RootOrbit.inv p) (RootOrbit.num p X))
+Closed under the global context
+
+RootOrbit.num_step
+     : forall (A : OccurrenceCalculus.family) (p : RootOrbit.perm) (X Y : Indexed.named),
+       FullCalculus.rewrite A X Y -> FullCalculus.rewrite A (RootOrbit.num p X) (RootOrbit.num p Y)
+Closed under the global context
+
+RootOrbit.num_path
+     : forall (A : OccurrenceCalculus.family) (p : RootOrbit.perm) (X Y : Indexed.named),
+       ChurchRosser.path (FullCalculus.rewrite A) X Y ->
+       ChurchRosser.path (FullCalculus.rewrite A) (RootOrbit.num p X) (RootOrbit.num p Y)
+Closed under the global context
+
+RootOrbit.num_stable
+     : forall (A : OccurrenceCalculus.family) (p : RootOrbit.perm) (X : Indexed.named),
+       RootOrbit.stable A X -> RootOrbit.stable A (RootOrbit.num p X)
+Closed under the global context
+
+RootOrbit.path_aligned
+     : forall (A : OccurrenceCalculus.family) (X Y : Indexed.named),
+       ChurchRosser.path (FullCalculus.rewrite A) X Y -> Indexed.aligned X Y
+Closed under the global context
+
+RootOrbit.all_bijections
+     : forall (A : OccurrenceCalculus.family) (Q : ChurchRosser.Rel Indexed.named),
+       FullCalculus.confluent_at A ->
+       TestUpgradeMain.basis A Q ->
+       FullRewriting.sound A Q ->
+       forall X Y P M : Indexed.named,
+       ChurchRosser.path (FullCalculus.rewrite A) X P ->
+       ChurchRosser.path (FullCalculus.rewrite A) Y M ->
+       RootOrbit.stable A P ->
+       RootOrbit.stable A M ->
+       forall (p q : RootOrbit.perm) (X' Y' : Indexed.named),
+       Indexed.indexed X' (RootOrbit.num p X) ->
+       Indexed.indexed Y' (RootOrbit.num q Y) ->
+       FullCalculus.theory Q X' Y' <-> Indexed.indexed (RootOrbit.num p P) (RootOrbit.num q M)
+Closed under the global context
+
+RootViews.swap_back
+     : forall a b i : nat, RootViews.swap a b (RootViews.swap a b i) = i
+Closed under the global context
+
+RootViews.pair_names
+     : forall l r : list nat,
+       List.NoDup l ->
+       List.NoDup r ->
+       length l = length r -> exists p : RootOrbit.perm, List.map (RootOrbit.fn p) l = r
+Closed under the global context
+
+RootViews.initial_layout
+     : forall (D : Sharing.graph) (xs : list nat) (d : Sharing.graph_ok D)
+         (l : OccurrencePairing.order_of D xs),
+       RootViews.layout (OccurrencePresent.present d l) (length xs)
+Closed under the global context
+
+RootViews.carry_layout
+     : forall (X Y : Indexed.named) (n : nat),
+       RootViews.layout X n -> Indexed.aligned X Y -> RootViews.layout Y n
+Closed under the global context
+
+RootViews.listed
+     : forall (X : Indexed.named) (xs : list nat),
+       OccurrencePairing.order_of (Indexed.graph_of X) xs ->
+       forall x : nat, List.In x xs <-> Indexed.rooted (Indexed.graph_of X) x
+Closed under the global context
+
+RootViews.name_list
+     : forall (X : Indexed.named) (n : nat),
+       RootViews.layout X n ->
+       forall xs : list nat,
+       OccurrencePairing.order_of (Indexed.graph_of X) xs ->
+       Permutation.Permutation (List.seq 0 n) (List.map (Indexed.name X) xs)
+Closed under the global context
+
+RootViews.view_permute
+     : forall (X : Indexed.named) (D : Sharing.graph) (xs : list nat)
+         (L : OccurrencePairing.order_of D xs) (js : list nat) (n : nat) (d : Sharing.graph_ok D),
+       RootViews.layout X n ->
+       Sharing.equal_values (Indexed.graph_of X) D ->
+       Permutation.Permutation (List.seq 0 n) js ->
+       List.Forall2 (RootViews.value_at X D) js xs ->
+       forall p : RootOrbit.perm,
+       List.map (RootOrbit.fn p) js = List.seq 0 (length xs) ->
+       Indexed.indexed (OccurrencePresent.present d L) (RootOrbit.num p X)
+Closed under the global context
+
+RootViews.take_perm
+     : forall xs js : list nat,
+       Permutation.Permutation (List.seq 0 (length xs)) js ->
+       Permutation.Permutation xs (RootViews.take xs js)
+Closed under the global context
+
+RootViews.take_view
+     : forall (D : Sharing.graph) (xs : list nat) (d : Sharing.graph_ok D)
+         (L : OccurrencePairing.order_of D xs) (js : list nat),
+       Permutation.Permutation (List.seq 0 (length xs)) js ->
+       List.Forall2 (RootViews.value_at (OccurrencePresent.present d L) D) js (RootViews.take xs js)
+Closed under the global context
+
+RootViews.final_view
+     : forall (X : Indexed.named) (ps : list nat),
+       OccurrencePairing.order_of (Indexed.graph_of X) ps ->
+       List.Forall2 (RootViews.value_at X (Indexed.graph_of X)) (List.map (Indexed.name X) ps) ps
+Closed under the global context
+
+RootViews.placed
+     : forall (D : Sharing.graph) (xs : list nat) (d : Sharing.graph_ok D)
+         (L : OccurrencePairing.order_of D xs) (js : list nat),
+       Permutation.Permutation (List.seq 0 (length xs)) js ->
+       exists (l : OccurrencePairing.order_of D (RootViews.take xs js)) (p : RootOrbit.perm),
+         Indexed.indexed (OccurrencePresent.present d l)
+           (RootOrbit.num p (OccurrencePresent.present d L)) /\
+         List.map (RootOrbit.fn p) js = List.seq 0 (length js)
+Closed under the global context
+
+RootViews.arbitrary
+     : forall (D : Sharing.graph) (xs ys : list nat) (d : Sharing.graph_ok D)
+         (L : OccurrencePairing.order_of D xs) (M : OccurrencePairing.order_of D ys),
+       exists p : RootOrbit.perm,
+         Indexed.indexed (OccurrencePresent.present d M)
+           (RootOrbit.num p (OccurrencePresent.present d L))
+Closed under the global context
+
+RootViews.both_orders
+     : forall (D : Sharing.graph) (xs : list nat) (d : Sharing.graph_ok D)
+         (L : OccurrencePairing.order_of D xs) (X : Indexed.named),
+       Indexed.aligned (OccurrencePresent.present d L) X ->
+       forall (ps : list nat) (O : OccurrencePairing.order_of (Indexed.graph_of X) ps),
+       exists (ys : list nat) (M : OccurrencePairing.order_of D ys) (p : RootOrbit.perm),
+         Indexed.indexed (OccurrencePresent.present d M)
+           (RootOrbit.num p (OccurrencePresent.present d L)) /\
+         Indexed.indexed (OccurrencePresent.present (Indexed.well X) O) (RootOrbit.num p X)
+Closed under the global context
+
+RootViews.after_two_paths
+     : forall (A : OccurrenceCalculus.family) (Q : ChurchRosser.Rel Indexed.named),
+       FullCalculus.confluent_at A ->
+       TestUpgradeMain.basis A Q ->
+       FullRewriting.sound A Q ->
+       forall (D E : Sharing.graph) (xs ys : list nat) (d : Sharing.graph_ok D)
+         (e : Sharing.graph_ok E) (L : OccurrencePairing.order_of D xs)
+         (R : OccurrencePairing.order_of E ys) (P M : Indexed.named),
+       ChurchRosser.path (FullCalculus.rewrite A) (OccurrencePresent.present d L) P ->
+       ChurchRosser.path (FullCalculus.rewrite A) (OccurrencePresent.present e R) M ->
+       RootOrbit.stable A P ->
+       RootOrbit.stable A M ->
+       Sharing.sharing (Indexed.graph_of P) (Indexed.graph_of M) <->
+       (exists
+          (vs ws : list nat) (l : OccurrencePairing.order_of D vs) (r : OccurrencePairing.order_of E ws),
+          length vs = length ws /\
+          FullCalculus.theory Q (OccurrencePresent.present d l) (OccurrencePresent.present e r))
+Closed under the global context
+
+TestUpgradeClosed.no_positive
+     : forall D : Indexed.named,
+       TestUpgradeClosed.closed D -> forall a : nat, ~ Interface.positive (Indexed.graph_of D) a
+Closed under the global context
+
+TestUpgradeClosed.erase_mask
+     : forall (A : OccurrenceCalculus.family) (m : nat -> bool) (L R D E : Indexed.named),
+       FullCalculus.acting A m L R D E -> FullCalculus.acting A OccurrenceCalculus.inactive L R D E
+Closed under the global context
+
+TestUpgradeClosed.neutral
+     : forall D : Indexed.named, Protocol.free OccurrenceCalculus.inactive D
+Closed under the global context
+
+TestUpgradeClosed.empty_travel
+     : forall (A : OccurrenceCalculus.family) (D E : Indexed.named),
+       ChurchRosser.convert (FullCalculus.rewrite A) D E ->
+       Occurrence89.travel (FullCalculus.acting A) (OccurrenceCalculus.instance A)
+         OccurrenceCalculus.inactive D E
+Closed under the global context
+
+TestUpgradeClosed.mask_empty
+     : forall (A : OccurrenceCalculus.family) (D E : Indexed.named) (m : nat -> bool),
+       (forall x : nat, m x = false) ->
+       ChurchRosser.convert (FullCalculus.rewrite A) D E ->
+       Occurrence89.travel (FullCalculus.acting A) (OccurrenceCalculus.instance A) m D E
+Closed under the global context
+
+TestUpgradeClosed.raw_conversion
+     : forall (A : OccurrenceCalculus.family) (D E : Indexed.named) (m : nat -> bool),
+       Occurrence89.travel (FullCalculus.acting A) (OccurrenceCalculus.instance A) m D E ->
+       ChurchRosser.convert (FullCalculus.rewrite A) D E
+Closed under the global context
+
+TestUpgradeClosed.numbered_conversion
+     : forall (A : OccurrenceCalculus.family) (p : RootOrbit.perm) (X Y : Indexed.named),
+       ChurchRosser.convert (FullCalculus.rewrite A) X Y ->
+       ChurchRosser.convert (FullCalculus.rewrite A) (RootOrbit.num p X) (RootOrbit.num p Y)
+Closed under the global context
+
+@TestUpgradeClosed.reserved_single
+     : forall (D : Indexed.named) (t : Tests.trial) (c : nat),
+       Tests.family D (fun _ : nat => 1) t ->
+       Occurrence89.singles D ->
+       List.In c (ChurchRosser.universe (Tests.sample t)) ->
+       forall n j : nat, Tests.reserve t c = Some (n, j) -> j = 1
+Closed under the global context
+
+@TestUpgradeClosed.copy_shape
+     : forall (D E K : Indexed.named) (t : Tests.trial) (p : nat -> nat -> nat) (c : nat),
+       TestUpgradeClosed.closed D ->
+       TestUpgradeClosed.closed E ->
+       Tests.family D (fun _ : nat => 1) t ->
+       Occurrence89.singles D ->
+       List.In c (ChurchRosser.universe (Tests.sample t)) ->
+       Frames.drawn (CutPlan.slice (Indexed.graph_of D) t p c) E K ->
+       TestUpgradeClosed.depicts E (TestUpgradeClosed.claim t (c :: nil)) K
+Closed under the global context
+
+@TestUpgradeClosed.one_to_many
+     : forall (D : Indexed.named) (t : Tests.trial) (A : CutPlan.piece -> Indexed.named) 
+         (b : bool) (l : list nat),
+       (forall c : nat,
+        List.In c l -> TestUpgradeClosed.depicts D (TestUpgradeClosed.claim t (c :: nil)) (A (c, b))) ->
+       forall (c : nat) (P : Indexed.named),
+       List.In c l ->
+       TestUpgradeClosed.depicts D (TestUpgradeClosed.claim t l) P -> Protocol.provides (A (c, b)) P
+Closed under the global context
+
+@TestUpgradeClosed.depict_forms
+     : forall (D : Indexed.named) (t : Tests.trial) (A : CutPlan.piece -> Indexed.named) 
+         (b : bool) (l : list nat),
+       (forall c : nat,
+        List.In c l -> TestUpgradeClosed.depicts D (TestUpgradeClosed.claim t (c :: nil)) (A (c, b))) ->
+       forall P : Indexed.named,
+       (exists c : nat, List.In c l) ->
+       TestUpgradeClosed.depicts D (TestUpgradeClosed.claim t l) P ->
+       CutPlan.forms A (CutPlan.side b l) P
+Closed under the global context
+
+@TestUpgradeClosed.forms_depict
+     : forall (D : Indexed.named) (t : Tests.trial) (A : CutPlan.piece -> Indexed.named) 
+         (b : bool) (l : list nat),
+       (forall c : nat,
+        List.In c l -> TestUpgradeClosed.depicts D (TestUpgradeClosed.claim t (c :: nil)) (A (c, b))) ->
+       forall P : Indexed.named,
+       (exists c : nat, List.In c l) ->
+       CutPlan.forms A (CutPlan.side b l) P ->
+       TestUpgradeClosed.depicts D (TestUpgradeClosed.claim t l) P
+Closed under the global context
+
+TestUpgradeClosed.depicts_number
+     : forall (D : Indexed.named) (R S : nat -> nat -> Prop) (p : RootOrbit.perm) (X : Indexed.named),
+       TestUpgradeClosed.depicts D R X ->
+       (forall c n : nat, R c n <-> S (RootOrbit.fn p c) n) ->
+       TestUpgradeClosed.depicts D S (RootOrbit.num p X)
+Closed under the global context
+
+TestUpgradeClosed.depicts_self
+     : forall D : Indexed.named,
+       Occurrence89.singles D ->
+       TestUpgradeClosed.depicts D (fun c n : nat => TestUpgradeClosed.holds D n /\ n = c) D
+Closed under the global context
+
+TestUpgradeClosed.root_agreement
+     : forall D E : Indexed.named,
+       Interface.face D E ->
+       forall n : nat, TestUpgradeClosed.holds D n <-> TestUpgradeClosed.holds E n
+Closed under the global context
+
+TestUpgradeClosed.other_singles
+     : forall D E : Indexed.named,
+       Interface.face D E -> Occurrence89.singles D -> Occurrence89.singles E
+Closed under the global context
+
+TestUpgradeClosed.point
+     : forall D : Indexed.named,
+       TestUpgradeClosed.closed D ->
+       forall t : Tests.trial,
+       Tests.family D (fun _ : nat => 1) t ->
+       forall n : nat, List.In n (ChurchRosser.pos (Tests.sample t)) <-> TestUpgradeClosed.holds D n
+Closed under the global context
+
+TestUpgradeClosed.hit_reserve
+     : forall (D : Indexed.named) (t : Tests.trial),
+       TestUpgradeClosed.closed D ->
+       Tests.family D (fun _ : nat => 1) t ->
+       Occurrence89.singles D ->
+       forall w : nat -> nat,
+       TestUpgradeWitness.chosen (Tests.sample t) w ->
+       forall i : nat,
+       List.In i (ChurchRosser.pos (Tests.sample t)) -> Tests.reserve t (w i) = Some (i, 1)
+Closed under the global context
+
+TestUpgradeClosed.matched_slots
+     : forall (p : RootOrbit.perm) (L : list nat) (w : nat -> nat),
+       List.map (RootOrbit.fn p) L = List.map w L ->
+       forall i : nat, List.In i L -> RootOrbit.fn p i = w i
+Closed under the global context
+
+@TestUpgradeClosed.rel_slots
+     : forall (D : Indexed.named) (t : Tests.trial) (w : nat -> nat) (a : nat),
+       TestUpgradeClosed.closed D ->
+       Tests.family D (fun _ : nat => 1) t ->
+       Occurrence89.singles D ->
+       TestUpgradeWitness.chosen (Tests.sample t) w ->
+       forall c n : nat,
+       TestUpgradeClosed.claim t (TestUpgradeWitness.slots (Tests.sample t) w a) c n <->
+       TestUpgradeClosed.holds D n /\ w n = c \/ c = a /\ Tests.reserve t a = Some (n, 1)
+Closed under the global context
+
+@TestUpgradeClosed.closed_slots
+     : forall (D : Indexed.named) (t : Tests.trial) (w : nat -> nat) (a : nat),
+       TestUpgradeClosed.closed D ->
+       Tests.family D (fun _ : nat => 1) t ->
+       Occurrence89.singles D ->
+       TestUpgradeWitness.chosen (Tests.sample t) w ->
+       List.In a (ChurchRosser.universe (Tests.sample t)) ->
+       (exists p : RootOrbit.perm,
+          forall c n : nat,
+          TestUpgradeClosed.holds D n /\ n = c <->
+          TestUpgradeClosed.claim t (TestUpgradeWitness.slots (Tests.sample t) w a) 
+            (RootOrbit.fn p c) n) \/
+       (exists i : nat,
+          TestUpgradeClosed.holds D i /\
+          (forall z : nat,
+           ~ TestUpgradeClosed.holds D z ->
+           exists p : RootOrbit.perm,
+             forall c n : nat,
+             TestUpgradeClosed.extra D z i c n <->
+             TestUpgradeClosed.claim t (TestUpgradeWitness.slots (Tests.sample t) w a)
+               (RootOrbit.fn p c) n))
+Closed under the global context
+
+TestUpgradeClosed.closed_sufficient
+     : forall (A : OccurrenceCalculus.family) (D E : Indexed.named),
+       TestUpgradeClosed.closed D ->
+       TestUpgradeClosed.closed E ->
+       Interface.face D E ->
+       Occurrence89.singles D ->
+       ChurchRosser.convert (FullCalculus.rewrite A) D E ->
+       (forall i : nat, TestUpgradeClosed.holds D i -> TestUpgradeClosed.duplication A D E i) ->
+       TestUpgradeMain.checked A D E
+Closed under the global context
+
+TestUpgradeDuplicate.entry
+     : forall (D : Indexed.named) (n : nat),
+       List.In n (TestUpgradeDuplicate.entries D) <-> TestUpgradeClosed.holds D n
+Closed under the global context
+
+TestUpgradeDuplicate.entries_once
+     : forall D : Indexed.named, List.NoDup (TestUpgradeDuplicate.entries D)
+Closed under the global context
+
+@TestUpgradeDuplicate.lookup_entry
+     : forall (D : Indexed.named) (z i : nat),
+       TestUpgradeClosed.holds D i ->
+       forall c : nat,
+       List.In c (ChurchRosser.universe (Tests.sample (TestUpgradeDuplicate.doublet D z i))) ->
+       TestUpgradeClosed.holds D (TestUpgradeDuplicate.duplicate_to z i c)
+Closed under the global context
+
+@TestUpgradeDuplicate.double_family
+     : forall (D : Indexed.named) (z i : nat),
+       TestUpgradeClosed.closed D ->
+       TestUpgradeClosed.holds D i ->
+       Tests.family D (fun _ : nat => 1) (TestUpgradeDuplicate.doublet D z i)
+Closed under the global context
+
+@TestUpgradeDuplicate.identity_choice
+     : forall (D : Indexed.named) (z i : nat),
+       ~ TestUpgradeClosed.holds D z ->
+       TestUpgradeWitness.chosen (Tests.sample (TestUpgradeDuplicate.doublet D z i)) (fun x : nat => x)
+Closed under the global context
+
+@TestUpgradeDuplicate.identity_slot
+     : forall (D : Indexed.named) (z i c : nat),
+       List.In c
+         (TestUpgradeWitness.slots (Tests.sample (TestUpgradeDuplicate.doublet D z i))
+            (fun x : nat => x) z) <->
+       List.In c (ChurchRosser.universe (Tests.sample (TestUpgradeDuplicate.doublet D z i)))
+Closed under the global context
+
+@TestUpgradeDuplicate.identity_claim
+     : forall (D : Indexed.named) (z i : nat),
+       ~ TestUpgradeClosed.holds D z ->
+       forall c n : nat,
+       TestUpgradeClosed.claim (TestUpgradeDuplicate.doublet D z i)
+         (TestUpgradeWitness.slots (Tests.sample (TestUpgradeDuplicate.doublet D z i))
+            (fun x : nat => x) z) c n <-> TestUpgradeClosed.extra D z i c n
+Closed under the global context
+
+@TestUpgradeDuplicate.double_sound
+     : forall (D : Indexed.named) (z i : nat),
+       TestUpgradeClosed.closed D ->
+       TestUpgradeClosed.holds D i ->
+       forall (p : nat -> nat -> nat) (c : nat),
+       List.In c (ChurchRosser.universe (Tests.sample (TestUpgradeDuplicate.doublet D z i))) ->
+       Draw.sound_plan (CutPlan.slice (Indexed.graph_of D) (TestUpgradeDuplicate.doublet D z i) p c) D
+Closed under the global context
+
+TestUpgradeDuplicate.duplicate_copies
+     : forall (D E : Indexed.named) (t : Tests.trial) (p : nat -> nat -> nat),
+       Interface.face D E ->
+       (forall c : nat,
+        List.In c (ChurchRosser.universe (Tests.sample t)) ->
+        Draw.sound_plan (CutPlan.slice (Indexed.graph_of D) t p c) D) ->
+       exists A : CutPlan.piece -> Indexed.named, Comparisons.copies D E t p A
+Closed under the global context
+
+TestUpgradeDuplicate.same_depiction
+     : forall (D X : Indexed.named) (R S : nat -> nat -> Prop),
+       (forall c n : nat, R c n <-> S c n) ->
+       TestUpgradeClosed.depicts D R X -> TestUpgradeClosed.depicts D S X
+Closed under the global context
+
+TestUpgradeDuplicate.closed_necessary
+     : forall (A : OccurrenceCalculus.family) (D E : Indexed.named),
+       TestUpgradeClosed.closed D ->
+       TestUpgradeClosed.closed E ->
+       TestUpgradeMain.checked A D E ->
+       forall i : nat, TestUpgradeClosed.holds D i -> TestUpgradeClosed.duplication A D E i
+Closed under the global context
+
+TestUpgradeDuplicate.closed_criterion
+     : forall (A : OccurrenceCalculus.family) (D E : Indexed.named),
+       TestUpgradeClosed.closed D ->
+       TestUpgradeClosed.closed E ->
+       Interface.face D E ->
+       Occurrence89.singles D ->
+       TestUpgradeMain.checked A D E <->
+       ChurchRosser.convert (FullCalculus.rewrite A) D E /\
+       (forall i : nat, TestUpgradeClosed.holds D i -> TestUpgradeClosed.duplication A D E i)
+Closed under the global context
+
+TestUpgradeDuplicate.duplicate_value
+     : forall (D K0 : Indexed.named) (i j z : nat) (X : Indexed.named),
+       Sharing.bisim (Indexed.graph_of D) (Indexed.graph_of D) (RootMaps.seek D i) (RootMaps.seek D j) ->
+       TestUpgradeClosed.depicts D (TestUpgradeClosed.extra K0 z i) X ->
+       TestUpgradeClosed.depicts D (TestUpgradeClosed.extra K0 z j) X
+Closed under the global context
+
+TestUpgradeDuplicate.closed_representatives
+     : forall (A : OccurrenceCalculus.family) (D E : Indexed.named) (L : list nat),
+       TestUpgradeClosed.closed D ->
+       TestUpgradeClosed.closed E ->
+       Interface.face D E ->
+       Occurrence89.singles D ->
+       TestUpgradeDuplicate.representatives D E L ->
+       TestUpgradeMain.checked A D E <->
+       ChurchRosser.convert (FullCalculus.rewrite A) D E /\
+       (forall i : nat, List.In i L -> TestUpgradeClosed.duplication A D E i)
+Closed under the global context
+
+TestUpgradeDuplicate.swap_first
+     : forall a b : nat, RootOrbit.fn (TestUpgradeDuplicate.swap_perm a b) a = b
+Closed under the global context
+
+TestUpgradeDuplicate.flip
+     : forall X Y P : Indexed.named, Protocol.together X Y P -> Protocol.together Y X P
+Closed under the global context
+
+TestUpgradeDuplicate.disjoint_renamed
+     : forall (D E : Indexed.named) (i z : nat),
+       TestUpgradeDuplicate.unique D i ->
+       TestUpgradeDuplicate.unique E i ->
+       ~ TestUpgradeClosed.holds D z ->
+       Protocol.distinct_roots D (RootOrbit.num (TestUpgradeDuplicate.swap_perm i z) E)
+Closed under the global context
+
+TestUpgradeDuplicate.sum_duplicate
+     : forall (D E : Indexed.named) (i z : nat) (X : Indexed.named),
+       TestUpgradeClosed.holds E i ->
+       TestUpgradeDuplicate.unique E i ->
+       Occurrence89.singles E ->
+       (forall n : nat, TestUpgradeClosed.holds D n <-> TestUpgradeClosed.holds E n) ->
+       Protocol.together E (RootOrbit.num (TestUpgradeDuplicate.swap_perm i z) E) X ->
+       TestUpgradeClosed.depicts E (TestUpgradeClosed.extra D z i) X
+Closed under the global context
+
+TestUpgradeDuplicate.closed_at_most_one
+     : forall (A : OccurrenceCalculus.family) (D E : Indexed.named),
+       TestUpgradeClosed.closed D ->
+       TestUpgradeClosed.closed E ->
+       Interface.face D E ->
+       Occurrence89.singles D ->
+       (forall i j : nat, TestUpgradeClosed.holds D i -> TestUpgradeClosed.holds D j -> i = j) ->
+       TestUpgradeMain.checked A D E <-> ChurchRosser.convert (FullCalculus.rewrite A) D E
+Closed under the global context
+
+TestUpgradeMain.tested_safe
+     : forall (A : OccurrenceCalculus.family) (D E : Indexed.named),
+       TestUpgradeMain.checked A D E -> TestUpgradeMain.protected_by_frames A D E
+Closed under the global context
+
+TestUpgradeMain.tests_equivalent
+     : forall (A : OccurrenceCalculus.family) (D E : Indexed.named),
+       TestUpgradeMain.checked A D E <->
+       TestUpgradeWitness.total_test (FullCalculus.acting A) (OccurrenceCalculus.instance A) D E
+Closed under the global context
+
+TestUpgradeMain.basis_from_individual
+     : forall (A : OccurrenceCalculus.family) (Q : Indexed.named -> Indexed.named -> Prop),
+       (forall D E : Indexed.named, Q D E -> TestUpgradeMain.checked A D E) ->
+       TestUpgradeMain.basis A Q
+Closed under the global context
+
+TestUpgradeMain.safe_from_generators
+     : forall (A : OccurrenceCalculus.family) (Q : ChurchRosser.Rel Indexed.named),
+       (forall D E : Indexed.named, Q D E -> TestUpgradeMain.protected_by_frames A D E) ->
+       forall D E : Indexed.named,
+       FullCalculus.theory Q D E -> TestUpgradeMain.protected_by_frames A D E
+Closed under the global context
+
+TestUpgradeMain.checked_congruence_in_frames
+     : forall (A : OccurrenceCalculus.family) (D E : Indexed.named),
+       FullCalculus.theory (TestUpgradeMain.checked A) D E -> TestUpgradeMain.protected_by_frames A D E
+Closed under the global context
+
+TestUpgradeMain.original_basis
+     : forall (A : OccurrenceCalculus.family) (Q : ChurchRosser.Rel Indexed.named),
+       FullCalculus.tests A Q -> TestUpgradeMain.basis A Q
+Closed under the global context
+
+TestUpgradeMain.convert_sound
+     : forall (A : OccurrenceCalculus.family) (Q : ChurchRosser.Rel Indexed.named),
+       FullRewriting.sound A Q ->
+       forall D E : Indexed.named,
+       ChurchRosser.convert (FullCalculus.rewrite A) D E -> FullCalculus.theory Q D E
+Closed under the global context
+
+TestUpgradeMain.basis_frames
+     : forall (A : OccurrenceCalculus.family) (Q : ChurchRosser.Rel Indexed.named),
+       TestUpgradeMain.basis A Q ->
+       forall D E : Indexed.named,
+       FullCalculus.theory Q D E -> TestUpgradeMain.protected_by_frames A D E
+Closed under the global context
+
+TestUpgradeMain.frame_conversion
+     : forall (A : OccurrenceCalculus.family) (D E : Indexed.named),
+       TestUpgradeMain.protected_by_frames A D E -> ChurchRosser.convert (FullCalculus.rewrite A) D E
+Closed under the global context
+
+TestUpgradeMain.basis_conversion
+     : forall (A : OccurrenceCalculus.family) (Q : ChurchRosser.Rel Indexed.named),
+       TestUpgradeMain.basis A Q ->
+       forall D E : Indexed.named,
+       FullCalculus.theory Q D E -> ChurchRosser.convert (FullCalculus.rewrite A) D E
+Closed under the global context
+
+TestUpgradeMain.conversion_without_confluence
+     : forall (A : OccurrenceCalculus.family) (Q : ChurchRosser.Rel Indexed.named),
+       TestUpgradeMain.basis A Q ->
+       FullRewriting.sound A Q ->
+       forall D E : Indexed.named,
+       FullCalculus.theory Q D E <-> ChurchRosser.convert (FullCalculus.rewrite A) D E
+Closed under the global context
+
+TestUpgradeMain.frames_without_confluence
+     : forall (A : OccurrenceCalculus.family) (Q : ChurchRosser.Rel Indexed.named),
+       TestUpgradeMain.basis A Q ->
+       FullRewriting.sound A Q ->
+       forall D E : Indexed.named,
+       FullCalculus.theory Q D E <-> TestUpgradeMain.protected_by_frames A D E
+Closed under the global context
+
+TestUpgradeMain.tested_closure_exact
+     : forall (A : OccurrenceCalculus.family) (Q : ChurchRosser.Rel Indexed.named),
+       TestUpgradeMain.basis A Q ->
+       FullRewriting.sound A Q ->
+       forall D E : Indexed.named,
+       FullCalculus.theory Q D E <-> FullCalculus.theory (TestUpgradeMain.checked A) D E
+Closed under the global context
+
+TestUpgradeMain.total_completeness
+     : forall (A : OccurrenceCalculus.family) (Q : ChurchRosser.Rel Indexed.named),
+       FullCalculus.confluent_at A ->
+       TestUpgradeMain.basis A Q ->
+       forall D E : Indexed.named, FullCalculus.theory Q D E -> FullCalculus.joins_at A D E
+Closed under the global context
+
+TestUpgradeMain.total_theorem92
+     : forall (A : OccurrenceCalculus.family) (Q : ChurchRosser.Rel Indexed.named),
+       FullCalculus.confluent_at A ->
+       TestUpgradeMain.basis A Q ->
+       FullRewriting.sound A Q ->
+       forall D E : Indexed.named, FullCalculus.theory Q D E <-> FullCalculus.joins_at A D E
+Closed under the global context
+
+TestUpgradeMain.signature_theorem92
+     : forall (A : OccurrenceCalculus.family) (Q : ChurchRosser.Rel Indexed.named)
+         (s : Sig89.signature),
+       FullSignature.declared_in s A ->
+       FullSignature.confluent_in s A ->
+       TestUpgradeMain.basis A Q ->
+       FullRewriting.sound A Q ->
+       forall D E : Indexed.named,
+       Sig89.within s (Indexed.graph_of D) -> FullCalculus.theory Q D E <-> FullCalculus.joins_at A D E
+Closed under the global context
+
+TestUpgradeMain.ordered_decision_total
+     : forall (A : OccurrenceCalculus.family) (Q : ChurchRosser.Rel Indexed.named),
+       FullCalculus.confluent_at A ->
+       TestUpgradeMain.basis A Q ->
+       FullRewriting.sound A Q ->
+       forall nf : Indexed.named -> Indexed.named,
+       OccurrenceDecision.computes_occurrences (FullCalculus.acting A) (OccurrenceCalculus.instance A)
+         nf ->
+       forall (D E : Sharing.graph) (xs ys : list nat) (d : Sharing.graph_ok D)
+         (e : Sharing.graph_ok E) (P : OccurrencePairing.order_of D xs)
+         (U : OccurrencePairing.order_of E ys),
+       OccurrenceDecision.decide_ordered nf d e P U = true <->
+       FullCalculus.theory Q (OccurrencePresent.present d P) (OccurrencePresent.present e U)
+Closed under the global context
+
+TestUpgradeTotal.make_table
+     : forall (f : Frames.plan) (D : Indexed.named),
+       exists (L : nat -> option nat) (V : list nat), TestUpgradeTotal.table f D L V
+Closed under the global context
+
+TestUpgradeTotal.table_face
+     : forall (f : Frames.plan) (D E : Indexed.named) (L : nat -> option nat) (V : list nat),
+       Interface.face D E -> TestUpgradeTotal.table f D L V -> TestUpgradeTotal.table f E L V
+Closed under the global context
+
+TestUpgradeTotal.moved_inj
+     : forall (L : nat -> option nat) (u v : Frames.address),
+       TestUpgradeTotal.moved L u = TestUpgradeTotal.moved L v -> u = v
+Closed under the global context
+
+@TestUpgradeTotal.var_name
+     : forall (f : Frames.plan) (D : Indexed.named) (L : nat -> option nat) (V : list nat),
+       TestUpgradeTotal.table f D L V ->
+       forall x a : nat,
+       Indexed.rooted (Indexed.graph_of D) x ->
+       Sharing.label (Indexed.graph_of D) x = inr a ->
+       Frames.remove_label f a = false -> L (Indexed.name D x) = Some a
+Closed under the global context
+
+@TestUpgradeTotal.function_name
+     : forall (f : Frames.plan) (D : Indexed.named) (L : nat -> option nat) (V : list nat),
+       TestUpgradeTotal.table f D L V ->
+       forall x b : nat,
+       Indexed.rooted (Indexed.graph_of D) x ->
+       Sharing.label (Indexed.graph_of D) x = inl b -> L (Indexed.name D x) = None
+Closed under the global context
+
+@TestUpgradeTotal.old_valid
+     : forall (f : Frames.plan) (D : Indexed.named) (L : nat -> option nat) (V : list nat),
+       TestUpgradeTotal.table f D L V ->
+       forall (i : nat) (a : Frames.address),
+       Frames.valid_address f D i a ->
+       Frames.valid_address (TestUpgradeTotal.transport_plan f L V) D i (TestUpgradeTotal.moved L a)
+Closed under the global context
+
+@TestUpgradeTotal.from_reg
+     : forall (f : Frames.plan) (L : nat -> option nat) (V : list nat) (n : nat) 
+         (a : Frames.address) (k : nat),
+       Frames.register f n = Some (a, k) ->
+       Frames.register (TestUpgradeTotal.transport_plan f L V) n = Some (TestUpgradeTotal.moved L a, k)
+Closed under the global context
+
+@TestUpgradeTotal.to_reg
+     : forall (f : Frames.plan) (L : nat -> option nat) (V : list nat) (n : nat) 
+         (a : Frames.address) (k : nat),
+       Frames.register (TestUpgradeTotal.transport_plan f L V) n = Some (a, k) ->
+       exists b : Frames.address, Frames.register f n = Some (b, k) /\ a = TestUpgradeTotal.moved L b
+Closed under the global context
+
+@TestUpgradeTotal.relocated_support
+     : forall (f : Frames.plan) (D : Indexed.named) (L : nat -> option nat) (V : list nat),
+       TestUpgradeTotal.table f D L V ->
+       Frames.supported f D -> Frames.supported (TestUpgradeTotal.transport_plan f L V) D
+Closed under the global context
+
+@TestUpgradeTotal.relocated_sound
+     : forall (f : Frames.plan) (D : Indexed.named) (L : nat -> option nat) (V : list nat),
+       TestUpgradeTotal.table f D L V ->
+       Draw.sound_plan f D -> Draw.sound_plan (TestUpgradeTotal.transport_plan f L V) D
+Closed under the global context
+
+@TestUpgradeTotal.rel_addr
+     : forall (f : Frames.plan) (D : Indexed.named) (L : nat -> option nat) (V : list nat),
+       TestUpgradeTotal.table f D L V ->
+       forall (X Y : Indexed.named) (c d : Frames.chart),
+       Frames.renders f D X c ->
+       Frames.renders (TestUpgradeTotal.transport_plan f L V) D Y d ->
+       forall (i : nat) (a : Frames.address),
+       i < Frames.count f ->
+       Frames.valid_address f D i a ->
+       TestUpgradeTotal.related (Frames.locate c i a) (Frames.locate d i (TestUpgradeTotal.moved L a))
+Closed under the global context
+
+@TestUpgradeTotal.var_rel
+     : forall (f : Frames.plan) (D : Indexed.named) (L : nat -> option nat) (V : list nat),
+       TestUpgradeTotal.table f D L V ->
+       forall (X Y : Indexed.named) (c d : Frames.chart),
+       Frames.renders f D X c ->
+       Frames.renders (TestUpgradeTotal.transport_plan f L V) D Y d ->
+       forall i x a : nat,
+       i < Frames.count f ->
+       Sharing.live (Indexed.graph_of D) x ->
+       Sharing.label (Indexed.graph_of D) x = inr a ->
+       Frames.remove_label f a = false ->
+       TestUpgradeTotal.related (Frames.copy c i x) (Frames.extra d i (Stack.new (Stack.new a)))
+Closed under the global context
+
+@TestUpgradeTotal.rel_arg
+     : forall (f : Frames.plan) (D : Indexed.named) (L : nat -> option nat) (V : list nat),
+       TestUpgradeTotal.table f D L V ->
+       Draw.sound_plan f D ->
+       forall (X Y : Indexed.named) (c d : Frames.chart),
+       Frames.renders f D X c ->
+       Frames.renders (TestUpgradeTotal.transport_plan f L V) D Y d ->
+       forall i x : nat,
+       i < Frames.count f ->
+       Interface.incoming (Indexed.graph_of D) x ->
+       TestUpgradeTotal.related (Frames.route f D c i x)
+         (Frames.route (TestUpgradeTotal.transport_plan f L V) D d i x)
+Closed under the global context
+
+@TestUpgradeTotal.rel_sim
+     : forall (f : Frames.plan) (D : Indexed.named) (L : nat -> option nat) (V : list nat),
+       TestUpgradeTotal.table f D L V ->
+       Draw.sound_plan f D ->
+       forall (X Y : Indexed.named) (c d : Frames.chart),
+       Frames.renders f D X c ->
+       Frames.renders (TestUpgradeTotal.transport_plan f L V) D Y d ->
+       Sharing.simulation (Indexed.graph_of X) (Indexed.graph_of Y) TestUpgradeTotal.related
+Closed under the global context
+
+@TestUpgradeTotal.forward_value
+     : forall (f : Frames.plan) (D : Indexed.named) (L : nat -> option nat) (V : list nat),
+       TestUpgradeTotal.table f D L V ->
+       Draw.sound_plan f D ->
+       forall (X Y : Indexed.named) (c d : Frames.chart),
+       Frames.renders f D X c ->
+       Frames.renders (TestUpgradeTotal.transport_plan f L V) D Y d ->
+       forall x : nat,
+       Sharing.live (Indexed.graph_of X) x ->
+       exists y : nat, Sharing.bisim (Indexed.graph_of X) (Indexed.graph_of Y) x y
+Closed under the global context
+
+@TestUpgradeTotal.backward_value
+     : forall (f : Frames.plan) (D : Indexed.named) (L : nat -> option nat) (V : list nat),
+       TestUpgradeTotal.table f D L V ->
+       Draw.sound_plan f D ->
+       forall (X Y : Indexed.named) (c d : Frames.chart),
+       Frames.renders f D X c ->
+       Frames.renders (TestUpgradeTotal.transport_plan f L V) D Y d ->
+       forall y : nat,
+       Sharing.live (Indexed.graph_of Y) y ->
+       exists x : nat, Sharing.bisim (Indexed.graph_of X) (Indexed.graph_of Y) x y
+Closed under the global context
+
+@TestUpgradeTotal.drawing_index
+     : forall (f : Frames.plan) (D : Indexed.named) (L : nat -> option nat) (V : list nat),
+       TestUpgradeTotal.table f D L V ->
+       Draw.sound_plan f D ->
+       forall (X Y : Indexed.named) (c d : Frames.chart),
+       Frames.renders f D X c ->
+       Frames.renders (TestUpgradeTotal.transport_plan f L V) D Y d -> Indexed.indexed X Y
+Closed under the global context
+
+TestUpgradeTotal.total_normal_form
+     : forall D E U V : Indexed.named,
+       Interface.face D E ->
+       Frames.framed D E U V ->
+       exists (f : Frames.plan) (X Y : Indexed.named),
+         Frames.supported f D /\
+         Frames.drawn f D X /\
+         Frames.drawn f E Y /\
+         Indexed.indexed U X /\ Indexed.indexed V Y /\ (forall a : nat, Frames.remove_label f a = true)
+Closed under the global context
+
+TestUpgradeWitness.slots_member
+     : forall (e : ChurchRosser.experiment) (w : nat -> nat) (a c : nat),
+       List.In c (TestUpgradeWitness.slots e w a) <->
+       c = a \/ (exists i : nat, List.In i (ChurchRosser.pos e) /\ w i = c)
+Closed under the global context
+
+TestUpgradeWitness.slots_bound
+     : forall (e : ChurchRosser.experiment) (w : nat -> nat) (a : nat),
+       length (TestUpgradeWitness.slots e w a) <= S (length (ChurchRosser.pos e))
+Closed under the global context
+
+TestUpgradeWitness.slots_incl
+     : forall (e : ChurchRosser.experiment) (w : nat -> nat) (a : nat),
+       TestUpgradeWitness.chosen e w ->
+       List.In a (ChurchRosser.universe e) ->
+       List.incl (TestUpgradeWitness.slots e w a) (ChurchRosser.universe e)
+Closed under the global context
+
+TestUpgradeWitness.slots_cover
+     : forall (e : ChurchRosser.experiment) (w : nat -> nat) (a : nat),
+       TestUpgradeWitness.chosen e w ->
+       Covers.covers (ChurchRosser.pos e) (ChurchRosser.hits e) (TestUpgradeWitness.slots e w a)
+Closed under the global context
+
+TestUpgradeWitness.all_members_needed
+     : forall (ps : list nat) (hit : nat -> nat -> bool) (l : list nat),
+       Covers.minimal ps hit l ->
+       forall c : nat, List.In c l <-> (exists i : nat, List.In i ps /\ Covers.witness hit l i = c)
+Closed under the global context
+
+TestUpgradeWitness.comparison_set
+     : forall (op : Occurrence89.operation) (rules : ChurchRosser.Rel Indexed.named) 
+         (D : Wiring.Drag) (t : Tests.trial) (p : nat -> nat -> nat)
+         (A : CutPlan.piece -> Indexed.named) (l k : list nat),
+       (forall c : nat, List.In c l <-> List.In c k) ->
+       Occurrence89.comparison op rules D t p A l -> Occurrence89.comparison op rules D t p A k
+Closed under the global context
+
+TestUpgradeWitness.witness_total
+     : forall (op : Occurrence89.operation) (rules : ChurchRosser.Rel Indexed.named)
+         (D E : Indexed.named),
+       TestUpgradeWitness.witness_test op rules D E -> TestUpgradeWitness.total_test op rules D E
+Closed under the global context
+
+TestUpgradeWitness.restrict_family
+     : forall (D : Indexed.named) (t : Tests.trial) (s : list nat),
+       Occurrence89.singles D ->
+       Tests.family D (fun _ : nat => 1) t ->
+       List.incl s (ChurchRosser.universe (Tests.sample t)) ->
+       Tests.family D (fun _ : nat => 1) (TestUpgradeWitness.restrict_to t s)
+Closed under the global context
+
+@TestUpgradeWitness.total_witness
+     : forall op : Occurrence89.operation,
+       Occurrence89.local_laws op ->
+       forall rules : ChurchRosser.Rel Indexed.named,
+       BoundNames.variants rules ->
+       forall D E : Indexed.named,
+       TestUpgradeWitness.total_test op rules D E -> TestUpgradeWitness.witness_test op rules D E
+Closed under the global context
+
+@TestUpgradeWitness.total_frames
+     : forall op : Occurrence89.operation,
+       Occurrence89.local_laws op ->
+       forall rules : ChurchRosser.Rel Indexed.named,
+       BoundNames.variants rules ->
+       forall D E : Indexed.named,
+       TestUpgradeWitness.total_test op rules D E -> Occurrence89.safe op rules D E
+Closed under the global context
+
+@TestUpgradeWitness.witness_frames
+     : forall op : Occurrence89.operation,
+       Occurrence89.local_laws op ->
+       forall rules : ChurchRosser.Rel Indexed.named,
+       BoundNames.variants rules ->
+       forall D E : Indexed.named,
+       TestUpgradeWitness.witness_test op rules D E -> Occurrence89.safe op rules D E
+Closed under the global context
+
+@TestUpgradeWitness.original_witness
+     : forall op : Occurrence89.operation,
+       Occurrence89.local_laws op ->
+       forall rules : ChurchRosser.Rel Indexed.named,
+       BoundNames.variants rules ->
+       forall D E : Indexed.named,
+       Occurrence89.occurrence_test op rules D E -> TestUpgradeWitness.witness_test op rules D E
+Closed under the global context
+
+TestUpgradeWitness.internal_positions
+     : forall (D : Indexed.named) (q : nat -> nat) (t : Tests.trial),
+       TestUpgradeWitness.all_deleted t ->
+       Tests.family D q t ->
+       forall n : nat,
+       List.In n (ChurchRosser.pos (Tests.sample t)) <->
+       (exists x b : nat,
+          Indexed.rooted (Indexed.graph_of D) x /\
+          Indexed.name D x = n /\ Sharing.label (Indexed.graph_of D) x = inl b)
+Closed under the global context
+
+RootCompare.plain
+     : Wiring.Drag -> Wiring.Drag -> bool
+Closed under the global context
+
+RootCompare.decide_once
+     : (Indexed.named -> Indexed.named) ->
+       forall D E : Sharing.graph, Sharing.graph_ok D -> Sharing.graph_ok E -> bool
+Closed under the global context
+
+RootCompare.product
+     : Wiring.Drag -> list nat -> nat
+Closed under the global context
+
+RootCompare.enumerate
+     : Wiring.Drag -> Wiring.Drag -> list nat -> list nat -> nat
+Closed under the global context

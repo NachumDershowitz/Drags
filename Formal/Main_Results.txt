@@ -1,0 +1,418 @@
+NoPushout.counterexample
+     : Category.covered_term NoPushout.arity NoPushout.K /\
+       Category.covered_term NoPushout.arity NoPushout.A /\
+       Category.covered_term NoPushout.arity NoPushout.B /\
+       Category.arrow NoPushout.K NoPushout.A Category.unitmap /\
+       Category.arrow NoPushout.K NoPushout.B Category.unitmap /\
+       Category.strict NoPushout.K Category.unitmap /\
+       Category.inclusion NoPushout.K NoPushout.A Category.unitmap /\
+       Category.inclusion NoPushout.K NoPushout.B Category.unitmap /\
+       Category.preserving NoPushout.K NoPushout.A Category.unitmap /\
+       Category.preserving NoPushout.K NoPushout.B Category.unitmap /\
+       (exists (P : Sharing.graph) (p q : Category.cmap), NoPushout.cocone P p q) /\
+       ~ (exists (P : Sharing.graph) (p q : Category.cmap), NoPushout.weak_pushout P p q)
+Closed under the global context
+
+PushoutPaths.no_weak_pushout
+     : forall (ar : nat -> nat) (K A B : Sharing.graph) (a b : Category.cmap) (x : nat),
+       Sharing.graph_ok A ->
+       Sharing.graph_ok B ->
+       Sharing.live A x ->
+       forall (H : Sharing.graph) (r s : Category.cmap),
+       PushoutPaths.exposed ar K A B a b x H r s ->
+       (forall (P : Sharing.graph) (p q : Category.cmap),
+        PushoutPaths.cocone ar K A B a b P p q ->
+        forall n : nat, exists y : nat, PushoutPaths.walk P (Category.cv p x) n y) ->
+       ~
+       (exists (P : Sharing.graph) (p q : Category.cmap), PushoutPaths.weak_pushout ar K A B a b P p q)
+Closed under the global context
+
+PushoutPaths.weak_pushout_bound
+     : forall (ar : nat -> nat) (K A B : Sharing.graph) (a b : Category.cmap) (x : nat),
+       Sharing.graph_ok A ->
+       Sharing.graph_ok B ->
+       Sharing.live A x ->
+       forall (H : Sharing.graph) (r s : Category.cmap),
+       PushoutPaths.exposed ar K A B a b x H r s ->
+       forall (P : Sharing.graph) (p q : Category.cmap),
+       PushoutPaths.weak_pushout ar K A B a b P p q ->
+       forall y : nat, ~ PushoutPaths.walk P (Category.cv p x) (length (Sharing.verts P)) y
+Closed under the global context
+
+FullSignature.fixed92
+     : forall (ar : nat -> nat) (A : Wiring.Drag -> Wiring.Drag -> Sharing.pairs -> Prop)
+         (Q : ChurchRosser.Rel Indexed.named),
+       (forall (D E : Wiring.Drag) (a : Sharing.pairs), A D E a -> Wiring.Good ar D /\ Wiring.Good ar E) ->
+       (forall D P R : Indexed.named,
+        Wiring.Good ar (Indexed.graph_of D) ->
+        ChurchRosser.path (FullCalculus.rewrite A) D P ->
+        ChurchRosser.path (FullCalculus.rewrite A) D R -> FullCalculus.joins_at A P R) ->
+       FullCalculus.tests A Q ->
+       FullRewriting.sound A Q ->
+       forall X Y : Indexed.named,
+       Wiring.Good ar (Indexed.graph_of X) -> FullCalculus.theory Q X Y <-> FullCalculus.joins_at A X Y
+Closed under the global context
+
+FullSignature.signature92
+     : forall (s : Sig89.signature) (A : OccurrenceCalculus.family)
+         (Q : ChurchRosser.Rel Indexed.named),
+       FullSignature.declared_in s A ->
+       FullSignature.confluent_in s A ->
+       FullCalculus.tests A Q ->
+       FullRewriting.sound A Q ->
+       forall X Y : Indexed.named,
+       Sig89.within s (Indexed.graph_of X) -> FullCalculus.theory Q X Y <-> FullCalculus.joins_at A X Y
+Closed under the global context
+
+FullRewriting.theorem92
+     : forall (A : OccurrenceCalculus.family) (Q : ChurchRosser.Rel Indexed.named),
+       FullCalculus.confluent_at A ->
+       FullCalculus.tests A Q ->
+       FullRewriting.sound A Q ->
+       forall X Y : Indexed.named, FullCalculus.theory Q X Y <-> FullCalculus.joins_at A X Y
+Closed under the global context
+
+FullRewriting.ordered92
+     : forall (A : OccurrenceCalculus.family) (Q : ChurchRosser.Rel Indexed.named),
+       FullCalculus.confluent_at A ->
+       FullCalculus.tests A Q ->
+       FullRewriting.sound A Q ->
+       forall (D E : Sharing.graph) (xs ys : list nat) (d : Sharing.graph_ok D)
+         (e : Sharing.graph_ok E) (l : OccurrencePairing.order_of D xs)
+         (r : OccurrencePairing.order_of E ys),
+       length xs = length ys ->
+       FullCalculus.theory Q (OccurrencePresent.present d l) (OccurrencePresent.present e r) <->
+       FullCalculus.joins_at A (OccurrencePresent.present d l) (OccurrencePresent.present e r)
+Closed under the global context
+
+FullRewriting.soundness93
+     : forall (A : OccurrenceCalculus.family) (Q : ChurchRosser.Rel Indexed.named),
+       FullRewriting.sound A Q ->
+       forall X Y : Indexed.named, FullCalculus.joins_at A X Y -> FullCalculus.theory Q X Y
+Closed under the global context
+
+FullCalculus.completeness91
+     : forall (A : OccurrenceCalculus.family) (Q : ChurchRosser.Rel Indexed.named),
+       FullCalculus.confluent_at A ->
+       FullCalculus.tests A Q ->
+       forall X Y : Indexed.named, FullCalculus.theory Q X Y -> FullCalculus.joins_at A X Y
+Closed under the global context
+
+FullStage.lemma90_total
+     : forall (L R C K : Sharing.graph) (G G' J J' : Wiring.Drag) (B V W Y : Sharing.board)
+         (a b : Sharing.pairs),
+       BlockStage.operation L R C G G' B V a ->
+       BlockStage.residual C G G' B V a b ->
+       BlockStage.operation (Sharing.output G B) (Sharing.output G' V) K J J' W Y b ->
+       Monotonicity.modes (Sharing.output G B) (Sharing.output G' V) C K B W Y ->
+       (forall x : nat, Sharing.live G x -> ~ Sharing.live K x) ->
+       (forall x : nat, Sharing.live G' x -> ~ Sharing.live K x) ->
+       CoherentStages.fresh_for G B K ->
+       CoherentStages.fresh_for G' V K ->
+       FullBalance.all_bound L B ->
+       FullBalance.all_bound R V ->
+       exists (F : Sharing.graph) (T T' : Wiring.Drag) (U U' : Sharing.board),
+         BlockStage.operation L R F T T' U U' a /\
+         FullBalance.all_bound L U /\
+         FullBalance.all_bound R U' /\
+         Sums.same_data (Sharing.output J W) (Sharing.output T U) /\
+         Sums.same_data (Sharing.output J' Y) (Sharing.output T' U') /\
+         (Monotonicity.uniform_pair L R B V ->
+          Monotonicity.uniform_pair (Sharing.output G B) (Sharing.output G' V) W Y ->
+          Monotonicity.uniform_pair L R U U') /\
+         (forall p : Sharing.pairs,
+          BlockStage.residual K J J' W Y b p -> BlockStage.residual F T T' U U' a p)
+Closed under the global context
+
+FullRewriting.ordered_decision
+     : forall (spec : OccurrenceCalculus.family) (equations : ChurchRosser.Rel Indexed.named),
+       FullCalculus.confluent_at spec ->
+       FullCalculus.tests spec equations ->
+       FullRewriting.sound spec equations ->
+       forall nf : Indexed.named -> Indexed.named,
+       OccurrenceDecision.computes_occurrences (FullCalculus.acting spec)
+         (OccurrenceCalculus.instance spec) nf ->
+       forall (D E : Sharing.graph) (xs ys : list nat) (d : Sharing.graph_ok D)
+         (e : Sharing.graph_ok E) (L : OccurrencePairing.order_of D xs)
+         (R : OccurrencePairing.order_of E ys),
+       OccurrenceDecision.decide_ordered nf d e L R = true <->
+       FullCalculus.theory equations (OccurrencePresent.present d L) (OccurrencePresent.present e R)
+Closed under the global context
+
+FullRewriting.some_bijection_decision
+     : forall (spec : OccurrenceCalculus.family) (equations : ChurchRosser.Rel Indexed.named),
+       FullCalculus.confluent_at spec ->
+       FullCalculus.tests spec equations ->
+       FullRewriting.sound spec equations ->
+       forall nf : Indexed.named -> Indexed.named,
+       OccurrenceDecision.computes_occurrences (FullCalculus.acting spec)
+         (OccurrenceCalculus.instance spec) nf ->
+       forall (D E : Sharing.graph) (d : Sharing.graph_ok D) (e : Sharing.graph_ok E),
+       OccurrenceDecision.search_orders nf d e = true <->
+       (exists
+          (xs ys : list nat) (L : OccurrencePairing.order_of D xs) (R : OccurrencePairing.order_of E ys),
+          length xs = length ys /\
+          FullCalculus.theory equations (OccurrencePresent.present d L) (OccurrencePresent.present e R))
+Closed under the global context
+
+FullCalculus.full_completeness
+     : forall (A : OccurrenceCalculus.family) (Q : ChurchRosser.Rel Indexed.named),
+       FullCalculus.confluent_at A ->
+       FullCalculus.tests A Q ->
+       FullCalculus.sound A Q ->
+       forall X Y : Indexed.named,
+       (FullCalculus.small Q X Y <-> FullCalculus.joins_at A X Y) /\
+       (FullCalculus.theory Q X Y <-> FullCalculus.joins_at A X Y)
+Closed under the global context
+
+OccurrenceSignature.fixed89
+     : forall (ar : nat -> nat) (A : Wiring.Drag -> Wiring.Drag -> Sharing.pairs -> Prop)
+         (Q : ChurchRosser.Rel Indexed.named),
+       (forall (D E : Wiring.Drag) (a : Sharing.pairs), A D E a -> Wiring.Good ar D /\ Wiring.Good ar E) ->
+       (forall D P R : Indexed.named,
+        Wiring.Good ar (Indexed.graph_of D) ->
+        ChurchRosser.path (OccurrenceMain.rewrite A) D P ->
+        ChurchRosser.path (OccurrenceMain.rewrite A) D R -> OccurrenceMain.joins_at A P R) ->
+       OccurrenceMain.tests A Q ->
+       OccurrenceMain.sound A Q ->
+       forall X Y : Indexed.named,
+       Wiring.Good ar (Indexed.graph_of X) ->
+       OccurrenceMain.theory Q X Y <-> OccurrenceMain.joins_at A X Y
+Closed under the global context
+
+OccurrenceSignature.signature89
+     : forall (s : Sig89.signature) (A : OccurrenceCalculus.family)
+         (Q : ChurchRosser.Rel Indexed.named),
+       OccurrenceSignature.declared_in s A ->
+       OccurrenceSignature.confluent_in s A ->
+       OccurrenceMain.tests A Q ->
+       OccurrenceMain.sound A Q ->
+       forall X Y : Indexed.named,
+       Sig89.within s (Indexed.graph_of X) ->
+       OccurrenceMain.theory Q X Y <-> OccurrenceMain.joins_at A X Y
+Closed under the global context
+
+OccurrenceMain.theorem89
+     : forall (A : OccurrenceCalculus.family) (Q : ChurchRosser.Rel Indexed.named),
+       OccurrenceMain.confluent_at A ->
+       OccurrenceMain.tests A Q ->
+       OccurrenceMain.sound A Q ->
+       forall X Y : Indexed.named, OccurrenceMain.theory Q X Y <-> OccurrenceMain.joins_at A X Y
+Closed under the global context
+
+OccurrenceMain.ordered89
+     : forall (A : OccurrenceCalculus.family) (Q : ChurchRosser.Rel Indexed.named),
+       OccurrenceMain.confluent_at A ->
+       OccurrenceMain.tests A Q ->
+       OccurrenceMain.sound A Q ->
+       forall (D E : Sharing.graph) (xs ys : list nat) (d : Sharing.graph_ok D)
+         (e : Sharing.graph_ok E) (l : OccurrencePairing.order_of D xs)
+         (r : OccurrencePairing.order_of E ys),
+       length xs = length ys ->
+       OccurrenceMain.theory Q (OccurrencePresent.present d l) (OccurrencePresent.present e r) <->
+       OccurrenceMain.joins_at A (OccurrencePresent.present d l) (OccurrencePresent.present e r)
+Closed under the global context
+
+OccurrenceMain.completeness91
+     : forall (A : OccurrenceCalculus.family) (Q : ChurchRosser.Rel Indexed.named),
+       OccurrenceMain.confluent_at A ->
+       OccurrenceMain.tests A Q ->
+       forall X Y : Indexed.named, OccurrenceMain.theory Q X Y -> OccurrenceMain.joins_at A X Y
+Closed under the global context
+
+OccurrenceMain.soundness90
+     : forall (A : OccurrenceCalculus.family) (Q : ChurchRosser.Rel Indexed.named),
+       OccurrenceMain.sound A Q ->
+       forall X Y : Indexed.named, OccurrenceMain.joins_at A X Y -> OccurrenceMain.theory Q X Y
+Closed under the global context
+
+OccurrenceMain.some_bijection_decision
+     : forall (spec : OccurrenceCalculus.family) (equations : ChurchRosser.Rel Indexed.named),
+       OccurrenceMain.confluent_at spec ->
+       OccurrenceMain.tests spec equations ->
+       OccurrenceMain.sound spec equations ->
+       forall nf : Indexed.named -> Indexed.named,
+       OccurrenceDecision.computes_occurrences (OccurrenceMain.acting spec)
+         (OccurrenceCalculus.instance spec) nf ->
+       forall (D E : Sharing.graph) (d : Sharing.graph_ok D) (e : Sharing.graph_ok E),
+       OccurrenceDecision.search_orders nf d e = true <->
+       (exists
+          (xs ys : list nat) (L : OccurrencePairing.order_of D xs) (R : OccurrencePairing.order_of E ys),
+          length xs = length ys /\
+          OccurrenceMain.theory equations (OccurrencePresent.present d L)
+            (OccurrencePresent.present e R))
+Closed under the global context
+
+OccurrenceMain.ordered_decision
+     : forall (spec : OccurrenceCalculus.family) (equations : ChurchRosser.Rel Indexed.named),
+       OccurrenceMain.confluent_at spec ->
+       OccurrenceMain.tests spec equations ->
+       OccurrenceMain.sound spec equations ->
+       forall nf : Indexed.named -> Indexed.named,
+       OccurrenceDecision.computes_occurrences (OccurrenceMain.acting spec)
+         (OccurrenceCalculus.instance spec) nf ->
+       forall (D E : Sharing.graph) (xs ys : list nat) (d : Sharing.graph_ok D)
+         (e : Sharing.graph_ok E) (L : OccurrencePairing.order_of D xs)
+         (R : OccurrencePairing.order_of E ys),
+       OccurrenceDecision.decide_ordered nf d e L R = true <->
+       OccurrenceMain.theory equations (OccurrencePresent.present d L) (OccurrencePresent.present e R)
+Closed under the global context
+
+OccurrenceInner.physical_inner
+     : forall (L R C : Sharing.graph) (G H : Wiring.Drag) (B V : Sharing.board) (a b : Sharing.pairs),
+       BlockStage.operation L R C G H B V a ->
+       BlockStage.residual C G H B V a b ->
+       forall (d : Sharing.graph_ok L) (l : OccurrencePairing.order_of L (List.map fst a))
+         (e : Sharing.graph_ok R) (u : OccurrencePairing.order_of R (List.map snd a))
+         (p : Sharing.graph_ok (Sharing.output G B))
+         (s : OccurrencePairing.order_of (Sharing.output G B) (List.map fst b))
+         (q : Sharing.graph_ok (Sharing.output H V))
+         (t : OccurrencePairing.order_of (Sharing.output H V) (List.map snd b)),
+       Interface.face (OccurrencePresent.present d l) (OccurrencePresent.present e u) ->
+       Occurrence89.inner_plan (OccurrencePresent.present d l) (OccurrencePresent.present e u)
+         (OccurrencePresent.present p s) (OccurrencePresent.present q t)
+Closed under the global context
+
+OccurrenceCalculus.stages_local
+     : forall (spec : OccurrenceCalculus.family) (allow : bool),
+       Occurrence89.local_laws (OccurrenceCalculus.stages spec allow)
+Closed under the global context
+
+OccurrencePairing.sharing_iff_occurrences
+     : forall D E : Sharing.graph,
+       Sharing.graph_ok D ->
+       Sharing.sharing D E <-> (exists xs ys : list nat, OccurrencePairing.indexed_sharing D E xs ys)
+Closed under the global context
+
+BlockStage.lemma87_occurrences
+     : forall (L R C K : Sharing.graph) (G G' J J' : Wiring.Drag) (B V W Y : Sharing.board)
+         (a b : Sharing.pairs),
+       BlockStage.operation L R C G G' B V a ->
+       BlockStage.residual C G G' B V a b ->
+       BlockStage.operation (Sharing.output G B) (Sharing.output G' V) K J J' W Y b ->
+       Monotonicity.modes (Sharing.output G B) (Sharing.output G' V) C K B W Y ->
+       (forall x : nat, Sharing.live G x -> ~ Sharing.live K x) ->
+       (forall x : nat, Sharing.live G' x -> ~ Sharing.live K x) ->
+       CoherentStages.fresh_for G B K ->
+       CoherentStages.fresh_for G' V K ->
+       exists (F : Sharing.graph) (T T' : Wiring.Drag) (U U' : Sharing.board),
+         BlockStage.operation L R F T T' U U' a /\
+         Sums.same_data (Sharing.output J W) (Sharing.output T U) /\
+         Sums.same_data (Sharing.output J' Y) (Sharing.output T' U') /\
+         (Monotonicity.uniform_pair L R B V ->
+          Monotonicity.uniform_pair (Sharing.output G B) (Sharing.output G' V) W Y ->
+          Monotonicity.uniform_pair L R U U') /\
+         (forall p : Sharing.pairs,
+          BlockStage.residual K J J' W Y b p -> BlockStage.residual F T T' U U' a p)
+Closed under the global context
+
+BlockCounts.exact_residual
+     : forall (L R C : Sharing.graph) (G H : Wiring.Drag) (B V : Sharing.board) (a : Sharing.pairs),
+       BlockStage.operation L R C G H B V a ->
+       BlockCounts.criterion C G H B V a <->
+       (exists p : Sharing.pairs, BlockStage.residual C G H B V a p)
+Closed under the global context
+
+BlockBalance.balanced_parameters
+     : forall (L R C : Sharing.graph) (G H : Wiring.Drag) (B V : Sharing.board) (a b : Sharing.pairs),
+       BlockStage.operation L R C G H B V a ->
+       BlockStage.residual C G H B V a b ->
+       PatternBalance.from_roots L ->
+       PatternBalance.from_roots R ->
+       BlockBalance.occurrence_balance L R a ->
+       forall l : nat,
+       Protocol.toll (Sharing.output G B) l = Protocol.toll (Sharing.output H V) l /\
+       (BlockBalance.unrooted_at (Sharing.output G B) l <->
+        BlockBalance.unrooted_at (Sharing.output H V) l)
+Closed under the global context
+
+BlockLegacy.whole_extension
+     : forall (D E P Q : Indexed.named) (C : Sharing.graph) (G H : Wiring.Drag) 
+         (B V : Sharing.board) (f : nat -> nat) (a b : Sharing.pairs),
+       Indexed.extension D E P Q C G H B V f ->
+       BlockLegacy.whole D E a ->
+       BlockLegacy.whole P Q b ->
+       BlockStage.operation (Indexed.graph_of D) (Indexed.graph_of E) C G H B V a /\
+       BlockStage.residual C G H B V a b
+Closed under the global context
+
+BlockConverse.whole_converse
+     : forall (D E P Q : Indexed.named) (C : Sharing.graph) (G H : Wiring.Drag) 
+         (B V : Wiring.Board) (a b : Sharing.pairs),
+       Indexed.graph_of P = Sharing.output G B ->
+       Indexed.graph_of Q = Sharing.output H V ->
+       BlockLegacy.whole D E a ->
+       BlockLegacy.whole P Q b ->
+       BlockStage.operation (Indexed.graph_of D) (Indexed.graph_of E) C G H B V a ->
+       BlockStage.residual C G H B V a b ->
+       Indexed.extension D E P Q C G H B V (RootMaps.transport D E)
+Closed under the global context
+
+PhysicalUnique.physical_uniqueness
+     : forall (ar : nat -> nat) (L R C : Sharing.graph) (G H K : Wiring.Drag) 
+         (B W V : Sharing.board) (a : Sharing.pairs),
+       BlockStage.operation L R C G H B W a ->
+       BlockStage.operation L R C G K B V a ->
+       Sharing.no_new_variables L R ->
+       (forall z : nat, Sharing.live C z -> W z = V z) ->
+       Wiring.Good ar H ->
+       Wiring.Good ar K -> Sharing.sharing (Sharing.output H W) (Sharing.output K V)
+Closed under the global context
+
+OrderBridge.indexed_physical_product
+     : forall (D E C : Sharing.graph) (G H : Wiring.Drag) (W V : Sharing.board) (a b : Sharing.pairs),
+       BlockStage.operation D E C G H W V a ->
+       BlockStage.residual C G H W V a b ->
+       OccurrencePairing.indexed_sharing D E (List.map fst a) (List.map snd a) ->
+       OccurrencePairing.indexed_sharing (Sharing.output G W) (Sharing.output H V) 
+         (List.map fst b) (List.map snd b)
+Closed under the global context
+
+SectionEight.Theorem93
+     : forall (ar : nat -> nat) (P : SectionEight.rules) (pos : list nat) (s t : Terms.TermDrag.tree),
+       SectionEight.system ar P ->
+       StockBridge.ranked ar s ->
+       SectionEight.term_at P pos s t -> SectionEight.constructed ar P pos s t
+Closed under the global context
+
+SectionEight.Lemma94
+     : forall (ar : nat -> nat) (P : SectionEight.rules) (pos : list nat) (s t : Terms.TermDrag.tree),
+       SectionEight.system ar P -> SectionEight.read_at P pos s t -> SectionEight.term_at P pos s t
+Closed under the global context
+
+SectionEight.Lemma94_instances
+     : forall (ar : nat -> nat) (P : SectionEight.rules) (K : Terms.TermDrag.context) 
+         (z : nat) (p q : Terms.TermDrag.tree) (L R : Indexed.named) (C : Terms.TermDrag.Sg.graph)
+         (D G H : Terms.TermDrag.W.Drag) (w v : Terms.TermDrag.W.Board) (i j o a : nat)
+         (s t : Terms.TermDrag.tree),
+       SectionEight.system ar P ->
+       Submission.instances (SectionEight.translation ar P) L R ->
+       SectionEight.boards_at K z p q (Indexed.graph_of L) (Indexed.graph_of R) C D G H w v i j o a ->
+       TermsForward.NamedTrees.read_graph (Terms.TermDrag.W.wired G w) (Terms.TermDrag.W.rho G w o) s ->
+       TermsForward.NamedTrees.read_graph (Terms.TermDrag.W.wired H v) (Terms.TermDrag.W.rho H v a) t ->
+       SectionEight.term_at P (StockModel.position K) s t
+Closed under the global context
+
+SectionEight.correspondence
+     : forall (ar : nat -> nat) (P : SectionEight.rules) (pos : list nat) (s t : Terms.TermDrag.tree),
+       SectionEight.system ar P ->
+       StockBridge.ranked ar s -> SectionEight.term_at P pos s t <-> SectionEight.read_at P pos s t
+Closed under the global context
+
+OccurrenceDecision.decide_ordered
+     : (Indexed.named -> Indexed.named) ->
+       forall (D E : Sharing.graph) (xs ys : list nat),
+       Sharing.graph_ok D ->
+       Sharing.graph_ok E -> OccurrencePairing.order_of D xs -> OccurrencePairing.order_of E ys -> bool
+Closed under the global context
+
+OccurrenceDecision.try_order
+     : (Indexed.named -> Indexed.named) ->
+       forall D E : Sharing.graph,
+       Sharing.graph_ok D -> Sharing.graph_ok E -> list nat -> list nat -> bool
+Closed under the global context
+
+OccurrenceDecision.search_orders
+     : (Indexed.named -> Indexed.named) ->
+       forall D E : Sharing.graph, Sharing.graph_ok D -> Sharing.graph_ok E -> bool
+Closed under the global context

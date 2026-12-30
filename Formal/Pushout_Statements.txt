@@ -1,0 +1,259 @@
+NoPushout.pair_term
+     : forall d : bool, Category.covered_term NoPushout.arity (NoPushout.pair d)
+Closed under the global context
+
+NoPushout.B_term
+     : Category.covered_term NoPushout.arity NoPushout.B
+Closed under the global context
+
+NoPushout.extends
+     : forall G H : Sharing.graph,
+       Sharing.graph_ok G ->
+       (forall x : nat, Sharing.live G x -> Sharing.live H x) ->
+       (forall x : nat,
+        Category.internal G x ->
+        Sharing.label H x = Sharing.label G x /\ Sharing.args H x = Sharing.args G x) ->
+       (forall x : nat, Sharing.roots G x = Sharing.roots H x) ->
+       (forall x y a : nat,
+        Sharing.live G x ->
+        Sharing.live G y ->
+        Sharing.label G x = inr a -> Sharing.label G y = inr a -> Sharing.bisim H H x y) ->
+       Category.arrow G H Category.unitmap
+Closed under the global context
+
+NoPushout.pair_ext
+     : forall H : Sharing.graph,
+       Sharing.graph_ok H ->
+       (forall x : nat, Sharing.live NoPushout.K x -> Sharing.live H x) ->
+       (forall x : nat, Sharing.roots H x = NoPushout.root0 x) ->
+       Sharing.label H 0 = inl 0 ->
+       Sharing.args H 0 = (1 :: 2 :: nil)%list -> Category.arrow NoPushout.K H Category.unitmap
+Closed under the global context
+
+NoPushout.legs
+     : Category.arrow NoPushout.K NoPushout.A Category.unitmap /\
+       Category.arrow NoPushout.K NoPushout.B Category.unitmap
+Closed under the global context
+
+NoPushout.test_live
+     : forall n x : nat, Sharing.live (NoPushout.test n) x <-> x <= n + 3
+Closed under the global context
+
+NoPushout.next_range
+     : forall n x : nat, 0 < NoPushout.next n x <= n + 3
+Closed under the global context
+
+NoPushout.test_object
+     : forall n : nat, Category.object NoPushout.arity (NoPushout.test n)
+Closed under the global context
+
+NoPushout.test_bisim
+     : forall n x y : nat,
+       Sharing.live (NoPushout.test n) x ->
+       Sharing.live (NoPushout.test n) y ->
+       0 < x -> 0 < y -> Sharing.bisim (NoPushout.test n) (NoPushout.test n) x y
+Closed under the global context
+
+NoPushout.to_test
+     : forall n : nat,
+       Category.arrow NoPushout.A (NoPushout.test n) Category.unitmap /\
+       Category.arrow NoPushout.B (NoPushout.test n) Category.unitmap
+Closed under the global context
+
+NoPushout.test_cocone
+     : forall n : nat, NoPushout.cocone (NoPushout.test n) Category.unitmap Category.unitmap
+Closed under the global context
+
+NoPushout.forced
+     : forall (P : Sharing.graph) (p q : Category.cmap),
+       NoPushout.cocone P p q ->
+       Sharing.label P (Category.cv q 1) = inl 1 /\
+       Sharing.args P (Category.cv q 1) = (Category.cv q 3 :: nil)%list /\
+       Sharing.bisim P P (Category.cv q 1) (Category.cv q 2) /\
+       Sharing.bisim P P (Category.cv q 1) (Category.cv q 3)
+Closed under the global context
+
+NoPushout.advance
+     : forall (P : Wiring.Drag) (b c x : nat),
+       Sharing.label P b = inl 1 ->
+       Sharing.args P b = (c :: nil)%list ->
+       Sharing.bisim P P b c ->
+       Sharing.bisim P P b x ->
+       Category.internal P x /\
+       (exists y : nat, Sharing.args P x = (y :: nil)%list /\ Sharing.bisim P P b y)
+Closed under the global context
+
+NoPushout.too_long
+     : forall (P : Sharing.graph) (p q : Category.cmap) (n : nat) (h : Category.cmap),
+       NoPushout.cocone P p q ->
+       Category.arrow P (NoPushout.test n) h ->
+       Category.same NoPushout.B (Category.comp h q) Category.unitmap ->
+       S n <= length (Sharing.verts P)
+Closed under the global context
+
+NoPushout.no_weak_pushout
+     : ~ (exists (P : Sharing.graph) (p q : Category.cmap), NoPushout.weak_pushout P p q)
+Closed under the global context
+
+NoPushout.pair_unique
+     : forall d : bool, NoPushout.unique_on_K (NoPushout.pair d)
+Closed under the global context
+
+NoPushout.B_unique
+     : NoPushout.unique_on_K NoPushout.B
+Closed under the global context
+
+NoPushout.leg_properties
+     : forall H : Sharing.graph,
+       NoPushout.unique_on_K H ->
+       (forall x : nat, Sharing.roots H x = NoPushout.root0 x) ->
+       Category.strict NoPushout.K Category.unitmap /\
+       Category.inclusion NoPushout.K H Category.unitmap /\
+       Category.preserving NoPushout.K H Category.unitmap
+Closed under the global context
+
+NoPushout.counterexample
+     : Category.covered_term NoPushout.arity NoPushout.K /\
+       Category.covered_term NoPushout.arity NoPushout.A /\
+       Category.covered_term NoPushout.arity NoPushout.B /\
+       Category.arrow NoPushout.K NoPushout.A Category.unitmap /\
+       Category.arrow NoPushout.K NoPushout.B Category.unitmap /\
+       Category.strict NoPushout.K Category.unitmap /\
+       Category.inclusion NoPushout.K NoPushout.A Category.unitmap /\
+       Category.inclusion NoPushout.K NoPushout.B Category.unitmap /\
+       Category.preserving NoPushout.K NoPushout.A Category.unitmap /\
+       Category.preserving NoPushout.K NoPushout.B Category.unitmap /\
+       (exists (P : Sharing.graph) (p q : Category.cmap), NoPushout.cocone P p q) /\
+       ~ (exists (P : Sharing.graph) (p q : Category.cmap), NoPushout.weak_pushout P p q)
+Closed under the global context
+
+PushoutPaths.at_base
+     : forall i x : nat, PushoutPaths.base (PushoutPaths.at_level i x) = x
+Closed under the global context
+
+PushoutPaths.at_depth
+     : forall i x : nat, PushoutPaths.level (PushoutPaths.at_level i x) = i
+Closed under the global context
+
+PushoutPaths.lift_live
+     : forall (H : Sharing.graph) (z n i x : nat),
+       i <= n ->
+       Sharing.live H x -> Sharing.live (PushoutPaths.lifted H z n) (PushoutPaths.at_level i x)
+Closed under the global context
+
+PushoutPaths.project_live
+     : forall (H : Sharing.graph) (z n v : nat),
+       Sharing.live (PushoutPaths.lifted H z n) v -> Sharing.live H (PushoutPaths.base v)
+Closed under the global context
+
+PushoutPaths.advance_le
+     : forall z n v : nat, PushoutPaths.advance z n v <= n
+Closed under the global context
+
+PushoutPaths.lifted_obj
+     : forall (H : Sharing.graph) (z n : nat) (ar : nat -> nat),
+       Category.object ar H -> Category.object ar (PushoutPaths.lifted H z n)
+Closed under the global context
+
+PushoutPaths.lift_args
+     : forall (H : Sharing.graph) (z n x : nat),
+       x <> z ->
+       Sharing.args (PushoutPaths.lifted H z n) (PushoutPaths.at_level 0 x) =
+       List.map (PushoutPaths.at_level 0) (Sharing.args H x)
+Closed under the global context
+
+PushoutPaths.lift_valid
+     : forall (H : Sharing.graph) (z n : nat),
+       Sharing.graph_ok H ->
+       forall j : Category.pin,
+       Category.valid H j ->
+       Category.valid (PushoutPaths.lifted H z n) (PushoutPaths.liftpin H z j) /\
+       Category.head (PushoutPaths.lifted H z n) (PushoutPaths.liftpin H z j) =
+       PushoutPaths.at_level 0 (Category.head H j)
+Closed under the global context
+
+PushoutPaths.lift_bisim
+     : forall (H : Sharing.graph) (z n x y : nat),
+       Sharing.bisim H H x y ->
+       Sharing.bisim (PushoutPaths.lifted H z n) (PushoutPaths.lifted H z n)
+         (PushoutPaths.at_level 0 x) (PushoutPaths.at_level 0 y)
+Closed under the global context
+
+PushoutPaths.lift_arm
+     : forall (H : Sharing.graph) (z n : nat),
+       Sharing.graph_ok H ->
+       forall A : Sharing.graph,
+       Sharing.graph_ok A ->
+       forall f : Category.cmap,
+       Category.arrow A H f ->
+       (forall x : nat, Category.internal A x -> Category.cv f x <> z) ->
+       Category.arrow A (PushoutPaths.lifted H z n) (Category.comp (PushoutPaths.embed H z) f)
+Closed under the global context
+
+PushoutPaths.walk_live
+     : forall (G : Sharing.graph) (u i x : nat),
+       Sharing.graph_ok G -> PushoutPaths.walk G u i x -> Sharing.live G x
+Closed under the global context
+
+PushoutPaths.walk_zero
+     : forall (G : Sharing.graph) (u i x : nat), PushoutPaths.walk G u i x -> i = 0 -> x = u
+Closed under the global context
+
+PushoutPaths.level_walk
+     : forall (H : Sharing.graph) (z n : nat) (G : Sharing.graph) (u i x : nat) (h : Category.cmap),
+       Sharing.graph_ok G ->
+       Category.arrow G (PushoutPaths.lifted H z n) h ->
+       Category.cv h u = PushoutPaths.at_level 0 z ->
+       PushoutPaths.walk G u i x -> i <= n -> PushoutPaths.level (Category.cv h x) = i
+Closed under the global context
+
+PushoutPaths.prefix
+     : forall (G : Sharing.graph) (u n y : nat),
+       PushoutPaths.walk G u n y -> forall i : nat, i <= n -> exists x : nat, PushoutPaths.walk G u i x
+Closed under the global context
+
+PushoutPaths.layered_bound
+     : forall (H : Sharing.graph) (z n : nat) (G : Sharing.graph) (u y : nat) (h : Category.cmap),
+       Sharing.graph_ok G ->
+       Category.arrow G (PushoutPaths.lifted H z n) h ->
+       Category.cv h u = PushoutPaths.at_level 0 z ->
+       PushoutPaths.walk G u n y -> S n <= length (Sharing.verts G)
+Closed under the global context
+
+PushoutPaths.test_cocone
+     : forall (ar : nat -> nat) (K A B : Sharing.graph) (a b : Category.cmap) (x : nat),
+       Sharing.graph_ok A ->
+       Sharing.graph_ok B ->
+       forall (H : Sharing.graph) (r s : Category.cmap),
+       PushoutPaths.exposed ar K A B a b x H r s ->
+       forall n : nat,
+       PushoutPaths.cocone ar K A B a b (PushoutPaths.lifted H (Category.cv r x) n)
+         (Category.comp (PushoutPaths.embed H (Category.cv r x)) r)
+         (Category.comp (PushoutPaths.embed H (Category.cv r x)) s)
+Closed under the global context
+
+PushoutPaths.weak_pushout_bound
+     : forall (ar : nat -> nat) (K A B : Sharing.graph) (a b : Category.cmap) (x : nat),
+       Sharing.graph_ok A ->
+       Sharing.graph_ok B ->
+       Sharing.live A x ->
+       forall (H : Sharing.graph) (r s : Category.cmap),
+       PushoutPaths.exposed ar K A B a b x H r s ->
+       forall (P : Sharing.graph) (p q : Category.cmap),
+       PushoutPaths.weak_pushout ar K A B a b P p q ->
+       forall y : nat, ~ PushoutPaths.walk P (Category.cv p x) (length (Sharing.verts P)) y
+Closed under the global context
+
+PushoutPaths.no_weak_pushout
+     : forall (ar : nat -> nat) (K A B : Sharing.graph) (a b : Category.cmap) (x : nat),
+       Sharing.graph_ok A ->
+       Sharing.graph_ok B ->
+       Sharing.live A x ->
+       forall (H : Sharing.graph) (r s : Category.cmap),
+       PushoutPaths.exposed ar K A B a b x H r s ->
+       (forall (P : Sharing.graph) (p q : Category.cmap),
+        PushoutPaths.cocone ar K A B a b P p q ->
+        forall n : nat, exists y : nat, PushoutPaths.walk P (Category.cv p x) n y) ->
+       ~
+       (exists (P : Sharing.graph) (p q : Category.cmap), PushoutPaths.weak_pushout ar K A B a b P p q)
+Closed under the global context
