@@ -1,0 +1,29 @@
+{
+  "title": "Drag Rewriting — Formal Proofs in Coq",
+  "creators": [
+    {
+      "name": "Dershowitz, Nachum",
+      "affiliation": "Tel Aviv University"
+    },
+    {
+      "name": "Jouannaud, Jean-Pierre",
+      "affiliation": "Université Paris-Saclay"
+    },
+    {
+      "name": "Orejas, Fernando",
+      "affiliation": "Universitat Politècnica de Catalunya"
+    }
+  ],
+  "description": "Coq sources, proof index, verification scripts, and examples accompanying the technical report Drag Rewriting. The development covers sharing, soundness and completeness for staged rewriting, the encoding of term rewriting in both directions, and finite colimits of drags. The Coq and Python sources are distributed under the MIT License. The accompanying documentation is licensed under CC BY 4.0.",
+  "keywords": [
+    "Coq",
+    "formal verification",
+    "drag rewriting",
+    "term rewriting",
+    "graph rewriting"
+  ],
+  "license": "mit",
+  "upload_type": "software",
+  "access_right": "open",
+  "language": "eng"
+}
